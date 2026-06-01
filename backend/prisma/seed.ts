@@ -59,7 +59,12 @@ const DICTIONARY = [
 ];
 
 // ---------------- Kỹ năng ----------------
-type QDef = { type: string; prompt: string; options?: unknown; answer: unknown; xp?: number };
+type QDef = { type: string; prompt: string; options?: unknown; answer: unknown; xp?: number; mediaUrl?: string };
+
+// Ảnh QR (SVG data-URI, không cần mạng) cho câu "đoán hình"
+const QR_SVG =
+  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 90'><rect width='90' height='90' fill='white'/><g fill='black'><rect x='5' y='5' width='25' height='25'/><rect x='60' y='5' width='25' height='25'/><rect x='5' y='60' width='25' height='25'/></g><g fill='white'><rect x='10' y='10' width='15' height='15'/><rect x='65' y='10' width='15' height='15'/><rect x='10' y='65' width='15' height='15'/></g><g fill='black'><rect x='13' y='13' width='9' height='9'/><rect x='68' y='13' width='9' height='9'/><rect x='13' y='68' width='9' height='9'/><rect x='40' y='8' width='6' height='6'/><rect x='50' y='18' width='6' height='6'/><rect x='40' y='40' width='6' height='6'/><rect x='52' y='44' width='6' height='6'/><rect x='66' y='52' width='6' height='6'/><rect x='44' y='62' width='6' height='6'/><rect x='72' y='72' width='6' height='6'/><rect x='56' y='72' width='6' height='6'/></g></svg>";
+const QR_IMG = 'data:image/svg+xml;base64,' + Buffer.from(QR_SVG).toString('base64');
 type LDef = { step: 'recognize' | 'understand' | 'practice'; title: string; content: string };
 interface SkillDef {
   code: string;
@@ -81,6 +86,7 @@ const FEATURED: Record<string, { lessons: LDef[]; questions: QDef[] }> = {
     ],
     questions: [
       { type: 'dung_sai', prompt: 'Mã QR có thể quét bằng camera điện thoại để thanh toán.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Đây là biểu tượng gì?', options: ['Mã QR', 'Mã vạch', 'Biểu tượng Wifi', 'Ảnh đại diện'], answer: 0, mediaUrl: QR_IMG, xp: 10 },
       { type: 'doan_hinh', prompt: 'Đâu là việc nên làm trước khi xác nhận thanh toán bằng QR?', options: ['Kiểm tra đúng tên người nhận và số tiền', 'Cho người lạ mượn điện thoại quét hộ', 'Quét bất kỳ mã nào thấy trên đường', 'Tắt máy ngay lập tức'], answer: 0, xp: 10 },
       { type: 'dung_sai', prompt: 'Nên quét mọi mã QR dán ngoài đường kể cả không rõ nguồn gốc.', options: ['Đúng', 'Sai'], answer: 1, xp: 10 },
     ],
@@ -106,6 +112,8 @@ const FEATURED: Record<string, { lessons: LDef[]; questions: QDef[] }> = {
     questions: [
       { type: 'dung_sai', prompt: 'Nên che tay khi nhập mã PIN ở máy ATM.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
       { type: 'doan_hinh', prompt: 'Sau khi rút tiền xong, bạn cần nhớ lấy gì?', options: ['Thẻ và hóa đơn', 'Chỉ tiền, bỏ thẻ lại', 'Để máy tự giữ thẻ', 'Nhờ người sau lấy thẻ giúp'], answer: 0, xp: 10 },
+      { type: 'keo_tha', prompt: 'Sắp xếp đúng thứ tự các bước rút tiền ATM:', options: ['Đưa thẻ vào máy', 'Nhập mã PIN (che tay)', 'Chọn "Rút tiền" và số tiền', 'Lấy tiền, lấy thẻ và hóa đơn'], answer: [0, 1, 2, 3], xp: 15 },
+      { type: 'ghep_cap', prompt: 'Ghép mỗi thứ với mô tả đúng:', options: { left: ['Thẻ ATM', 'Mã PIN', 'Hóa đơn'], right: ['Dùng để rút tiền', 'Mã bí mật cần che', 'Giấy xác nhận giao dịch'] }, answer: [0, 1, 2], xp: 15 },
     ],
   },
   vneid: {
@@ -319,6 +327,7 @@ async function main() {
           prompt: q.prompt,
           options: (q.options ?? undefined) as any,
           answer: q.answer as any,
+          mediaUrl: q.mediaUrl ?? null,
           xp: q.xp ?? 10,
         },
       });
