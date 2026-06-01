@@ -34,13 +34,9 @@ test('Luồng demo: học kỹ năng QR, trả lời câu hỏi, cho nợ thực
   await page.getByRole('button', { name: /Trả lời .* câu hỏi/ }).click();
   await expect(page.getByText(/Câu 1\//)).toBeVisible();
 
-  // Trả lời lần lượt: chọn đáp án đầu, đợi phản hồi, sang câu kế
-  for (let i = 0; i < 5; i++) {
-    const options = page.locator('button', { hasText: /.+/ });
-    // Chọn đáp án đầu tiên trong danh sách lựa chọn lớn
-    await page.locator('button:has-text("Đúng"), button:has-text("Kiểm tra")').first().click().catch(async () => {
-      await options.nth(0).click();
-    });
+  // Trả lời lần lượt: chọn đáp án đầu tiên, đợi phản hồi, sang câu kế (QR toàn câu trắc nghiệm)
+  for (let i = 0; i < 8; i++) {
+    await page.getByTestId('opt').first().click();
     const next = page.getByRole('button', { name: /Câu tiếp theo|Hoàn thành/ });
     await next.waitFor({ state: 'visible' });
     const label = await next.textContent();
@@ -55,6 +51,48 @@ test('Luồng demo: học kỹ năng QR, trả lời câu hỏi, cho nợ thực
   // Chuyển sang hồ sơ, thấy việc còn nợ
   await expect(page).toHaveURL('http://localhost:5173/profile');
   await expect(page.getByText(/Việc còn nợ/)).toBeVisible();
+});
+
+test('Game kéo thả (sắp thứ tự) ở kỹ năng ATM', async ({ page }) => {
+  await login(page, 'Bác Lan ATM');
+  await page.goto('/journey');
+  await page.getByRole('link', { name: /Ngân hàng/ }).click();
+  await page.getByRole('link', { name: /Rút tiền ATM/ }).click();
+  await page.getByRole('button', { name: /Trả lời .* câu hỏi/ }).click();
+
+  // Lặp qua các câu; nếu gặp câu "kéo thả" thì bấm các bước đúng thứ tự
+  for (let i = 0; i < 8; i++) {
+    // Đợi một trong các loại điều khiển trả lời xuất hiện (tránh race khi câu mới render)
+    await Promise.race([
+      page.getByTestId('opt').first().waitFor({ state: 'visible' }).catch(() => {}),
+      page.getByText('Thứ tự bạn chọn:').waitFor({ state: 'visible' }).catch(() => {}),
+      page.locator('select').first().waitFor({ state: 'visible' }).catch(() => {}),
+    ]);
+    const ordering = page.getByText('Thứ tự bạn chọn:');
+    if (await ordering.isVisible().catch(() => false)) {
+      // Bấm đúng thứ tự các bước ATM
+      for (const step of ['Đưa thẻ vào máy', 'Nhập mã PIN (che tay)', 'Chọn "Rút tiền" và số tiền', 'Lấy tiền, lấy thẻ và hóa đơn']) {
+        await page.getByRole('button', { name: step, exact: true }).click();
+      }
+      await page.getByRole('button', { name: 'Kiểm tra' }).click();
+    } else {
+      const opt = page.getByTestId('opt').first();
+      if (await opt.isVisible().catch(() => false)) await opt.click();
+      else {
+        // ghép cặp: chọn lựa chọn đầu cho mỗi select rồi kiểm tra
+        const selects = page.locator('select');
+        const n = await selects.count();
+        for (let s = 0; s < n; s++) await selects.nth(s).selectOption({ index: 1 });
+        await page.getByRole('button', { name: 'Kiểm tra' }).click();
+      }
+    }
+    const next = page.getByRole('button', { name: /Câu tiếp theo|Hoàn thành/ });
+    await next.waitFor({ state: 'visible' });
+    const label = await next.textContent();
+    await next.click();
+    if (label?.includes('Hoàn thành')) break;
+  }
+  await expect(page.getByRole('heading', { name: /Rút tiền ATM/ })).toBeVisible();
 });
 
 test('Mở Kiểm tra lừa đảo và Bảng xếp hạng', async ({ page }) => {

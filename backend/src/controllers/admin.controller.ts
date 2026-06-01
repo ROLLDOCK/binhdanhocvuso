@@ -123,3 +123,15 @@ export async function listDictionary(_req: Request, res: Response) {
   const data = await prisma.dictionaryEntry.findMany({ orderBy: { id: 'asc' } });
   res.json({ success: true, data });
 }
+export async function createDictionary(req: Request & { valid?: any }, res: Response) {
+  const data = await prisma.dictionaryEntry.create({ data: req.valid });
+  res.status(201).json({ success: true, data });
+}
+export async function updateDictionary(req: Request & { valid?: any }, res: Response) {
+  const data = await prisma.dictionaryEntry.update({ where: { id: Number(req.params.id) }, data: req.valid });
+  res.json({ success: true, data });
+}
+export async function deleteDictionary(req: Request, res: Response) {
+  await prisma.dictionaryEntry.delete({ where: { id: Number(req.params.id) } });
+  res.json({ success: true });
+}

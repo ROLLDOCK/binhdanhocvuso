@@ -102,6 +102,14 @@ export const questionUpsertSchema = z.object({
   xp: z.coerce.number().int().min(0).max(200).default(10),
 });
 
+export const dictionaryUpsertSchema = z.object({
+  category: z.string().trim().min(1).max(40),
+  term: z.string().trim().min(1).max(120),
+  description: z.string().trim().min(1),
+  example: z.string().trim().max(2000).optional(),
+  mediaUrl: z.string().trim().max(500).optional(),
+});
+
 export const badgeUpsertSchema = z.object({
   code: z.string().trim().min(2).max(60),
   name: z.string().trim().min(2).max(160),

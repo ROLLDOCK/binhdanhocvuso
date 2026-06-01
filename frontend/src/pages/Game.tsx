@@ -176,6 +176,7 @@ function SingleChoice({
         return (
           <button
             key={i}
+            data-testid="opt"
             disabled={!!result}
             onClick={() => onPick(i)}
             className={cn(

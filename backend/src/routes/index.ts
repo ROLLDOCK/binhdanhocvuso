@@ -12,6 +12,7 @@ import {
   lessonUpsertSchema,
   questionUpsertSchema,
   badgeUpsertSchema,
+  dictionaryUpsertSchema,
 } from '@shared/schema';
 
 import prisma from '../lib/prisma.js';
@@ -104,6 +105,9 @@ a.post('/badges', validateBody(badgeUpsertSchema), asyncHandler(admin.createBadg
 a.put('/badges/:id', validateBody(badgeUpsertSchema), asyncHandler(admin.updateBadge));
 a.delete('/badges/:id', asyncHandler(admin.deleteBadge));
 a.get('/dictionary', asyncHandler(admin.listDictionary));
+a.post('/dictionary', validateBody(dictionaryUpsertSchema), asyncHandler(admin.createDictionary));
+a.put('/dictionary/:id', validateBody(dictionaryUpsertSchema), asyncHandler(admin.updateDictionary));
+a.delete('/dictionary/:id', asyncHandler(admin.deleteDictionary));
 r.use('/admin', a);
 
 export default r;
