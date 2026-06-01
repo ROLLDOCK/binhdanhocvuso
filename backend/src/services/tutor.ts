@@ -41,5 +41,6 @@ export async function tutorStream(params: TutorParams) {
     system: ONG_SO_SYSTEM,
     messages,
     temperature: 0.4,
+    onError: ({ error }) => console.error('[tutor] stream error:', (error as Error)?.message ?? error),
   });
 }

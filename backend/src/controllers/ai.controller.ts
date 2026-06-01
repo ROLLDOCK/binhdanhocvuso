@@ -26,9 +26,17 @@ export async function tutor(req: AuthedRequest & { valid?: any }, res: Response)
   res.setHeader('X-Accel-Buffering', 'no');
 
   let full = '';
-  for await (const chunk of result.textStream) {
-    full += chunk;
-    res.write(chunk);
+  try {
+    for await (const chunk of result.textStream) {
+      full += chunk;
+      res.write(chunk);
+    }
+  } catch (err) {
+    console.error('[tutor] iterate error:', (err as Error)?.message ?? err);
+  }
+  // Nếu stream rỗng (vd hết quota AI), trả thông báo thân thiện thay vì để trống.
+  if (!full) {
+    res.write('Xin lỗi, Ong Số tạm thời chưa trả lời được (có thể khóa API đã hết lượt AI miễn phí). Bạn thử lại sau giúp Ong Số nhé.');
   }
   res.end();
   await logAi(req.user?.id, 'tutor', message, full);

@@ -5,13 +5,14 @@ import prisma from '../lib/prisma.js';
 import { QUESTION_GEN_SYSTEM, QUESTION_TYPE_GUIDE } from './prompts.js';
 import type { QuestionType } from '@shared/schema';
 
+// Dùng kiểu cụ thể (không dùng z.any) để Google structured output chấp nhận schema.
 const genSchema = z.object({
   questions: z.array(
     z.object({
-      prompt: z.string(),
-      options: z.array(z.any()).optional(),
-      answer: z.any(),
-      explanation: z.string().optional(),
+      prompt: z.string().describe('Nội dung câu hỏi'),
+      options: z.array(z.string()).describe('Các lựa chọn, vd ["Đúng","Sai"]'),
+      answer: z.number().int().describe('Chỉ số đáp án đúng (bắt đầu từ 0)'),
+      explanation: z.string().describe('Giải thích ngắn gọn'),
     }),
   ),
 });
