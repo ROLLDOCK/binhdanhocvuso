@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams, Link } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Volume2, Camera, CheckCircle2, Clock, Square } from 'lucide-react';
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
@@ -78,9 +78,9 @@ export default function Skill() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link to={-1 as any} className="flex items-center gap-1 font-semibold text-honey-600">
+      <button onClick={() => navigate(-1)} className="flex items-center gap-1 font-semibold text-honey-600">
         <ArrowLeft className="h-5 w-5" /> Quay lại
-      </Link>
+      </button>
 
       <div>
         <p className="text-slate-400">{skill.world.name}</p>
