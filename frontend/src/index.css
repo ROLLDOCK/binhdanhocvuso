@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+/* Dark mode theo class .dark (ThemeContext bật/tắt) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-honey-50: #fffbeb;
+  --color-honey-100: #fef3c7;
+  --color-honey-200: #fde68a;
+  --color-honey-400: #fbbf24;
+  --color-honey-500: #f59e0b;
+  --color-honey-600: #d97706;
+  --color-honey-700: #b45309;
+  --color-brand-500: #2563eb;
+  --color-brand-600: #1d4ed8;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Nền tảng chữ lớn, thân thiện người cao tuổi */
+html {
+  font-size: 18px;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--color-honey-50);
+  color: #1e293b;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dark body {
+  background: #020617;
+  color: #e2e8f0;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-honey-500);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Thanh cuộn gọn */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-honey-200);
+  border-radius: 999px;
+}

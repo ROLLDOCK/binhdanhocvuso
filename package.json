@@ -1,0 +1,22 @@
+{
+  "name": "binhdanhocvuso",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Bình Dân Học Vụ Số ứng dụng AI — nền tảng học kỹ năng số bằng AI cho người dân Việt Nam",
+  "scripts": {
+    "dev:both": "concurrently -n API,WEB -c yellow,cyan \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "dev:api": "npm --prefix backend run dev",
+    "dev:web": "npm --prefix frontend run dev",
+    "seed": "npm --prefix backend run seed",
+    "embed": "npm --prefix backend run embed",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed"
+  },
+  "dependencies": {
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1",
+    "concurrently": "^9.1.2"
+  }
+}

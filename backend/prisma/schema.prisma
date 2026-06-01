@@ -1,0 +1,217 @@
+// Bình Dân Học Vụ Số — Prisma schema (MySQL / XAMPP)
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Commune {
+  id        Int      @id @default(autoincrement())
+  name      String
+  district  String?
+  createdAt DateTime @default(now())
+  users     User[]
+}
+
+model Level {
+  id        Int    @id @default(autoincrement())
+  code      String @unique
+  name      String
+  minXp     Int    @default(0)
+  sortOrder Int    @default(0)
+  users     User[]
+}
+
+model User {
+  id            Int       @id @default(autoincrement())
+  fullName      String
+  phone         String    @unique
+  avatarUrl     String?
+  ageGroup      String?
+  role          String    @default("user")
+  communeId     Int?
+  commune       Commune?  @relation(fields: [communeId], references: [id])
+  levelId       Int?
+  level         Level?    @relation(fields: [levelId], references: [id])
+  totalXp       Int       @default(0)
+  currentStreak Int       @default(0)
+  lastActiveAt  DateTime?
+  createdAt     DateTime  @default(now())
+
+  userSkills   UserSkill[]
+  userBadges   UserBadge[]
+  xpEvents     XpEvent[]
+  pendingTasks PendingTask[]
+  aiLogs       AiLog[]
+
+  @@index([communeId])
+  @@index([totalXp])
+}
+
+model World {
+  id        Int     @id @default(autoincrement())
+  code      String  @unique
+  name      String
+  icon      String?
+  sortOrder Int     @default(0)
+  skills    Skill[]
+}
+
+model Skill {
+  id          Int     @id @default(autoincrement())
+  code        String  @unique
+  name        String
+  worldId     Int
+  world       World   @relation(fields: [worldId], references: [id])
+  category    String?
+  description String? @db.Text
+  difficulty  Int     @default(1)
+  xpReward    Int     @default(20)
+  icon        String?
+  sortOrder   Int     @default(0)
+
+  lessons      Lesson[]
+  questions    Question[]
+  userSkills   UserSkill[]
+  pendingTasks PendingTask[]
+
+  @@index([worldId])
+}
+
+model Lesson {
+  id        Int     @id @default(autoincrement())
+  skillId   Int
+  skill     Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  step      String // recognize | understand | practice
+  title     String
+  content   String  @db.Text
+  mediaUrl  String?
+  sortOrder Int     @default(0)
+
+  @@index([skillId])
+}
+
+model Question {
+  id       Int     @id @default(autoincrement())
+  skillId  Int
+  skill    Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  type     String // doan_hinh | dung_sai | ghep_cap | keo_tha | kham_pha
+  prompt   String  @db.Text
+  options  Json?
+  answer   Json
+  mediaUrl String?
+  xp       Int     @default(10)
+
+  @@index([skillId])
+}
+
+model UserSkill {
+  id                  Int      @id @default(autoincrement())
+  userId              Int
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skillId             Int
+  skill               Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  recognizeCompleted  Boolean  @default(false)
+  understandCompleted Boolean  @default(false)
+  practiceCompleted   Boolean  @default(false)
+  progressPercent     Int      @default(0)
+  updatedAt           DateTime @updatedAt
+
+  @@unique([userId, skillId])
+  @@index([userId])
+}
+
+model PendingTask {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skillId   Int
+  skill     Skill     @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  type      String    @default("practice")
+  status    String    @default("pending") // pending | done
+  createdAt DateTime  @default(now())
+  doneAt    DateTime?
+
+  @@index([userId, status])
+}
+
+model Badge {
+  id          Int         @id @default(autoincrement())
+  code        String      @unique
+  name        String
+  description String?
+  icon        String?
+  rarity      String      @default("common")
+  criteria    Json?
+  userBadges  UserBadge[]
+}
+
+model UserBadge {
+  id       Int      @id @default(autoincrement())
+  userId   Int
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badgeId  Int
+  badge    Badge    @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+  earnedAt DateTime @default(now())
+
+  @@unique([userId, badgeId])
+  @@index([userId])
+}
+
+model XpEvent {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  source    String // question | skill | badge | streak
+  refId     Int?
+  amount    Int
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model DictionaryEntry {
+  id          Int                  @id @default(autoincrement())
+  category    String
+  term        String
+  description String               @db.Text
+  example     String?              @db.Text
+  mediaUrl    String?
+  embedding   DictionaryEmbedding?
+}
+
+model DictionaryEmbedding {
+  id      Int             @id @default(autoincrement())
+  entryId Int             @unique
+  entry   DictionaryEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  vector  Json // number[]
+}
+
+model AiLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id])
+  agentName String
+  prompt    String   @db.Text
+  response  String   @db.LongText
+  tokens    Int?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Setting {
+  id    Int    @id @default(autoincrement())
+  key   String @unique
+  value Json
+}
+
+model Admin {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}

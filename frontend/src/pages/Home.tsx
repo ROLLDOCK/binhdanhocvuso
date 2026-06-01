@@ -1,0 +1,84 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { MessageCircleHeart, ShieldAlert, Trophy, Award, ArrowRight } from 'lucide-react';
+import api from '@/lib/api';
+import { useAuth } from '@/context/AuthContext';
+import { OngSo } from '@/components/OngSo';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+
+interface Skill { id: number; name: string; icon?: string | null; xpReward: number }
+interface World { id: number; code: string; name: string; icon: string | null; skillCount?: number }
+
+export default function Home() {
+  const { user } = useAuth();
+  const [recommend, setRecommend] = useState<Skill[]>([]);
+  const [worlds, setWorlds] = useState<World[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([api.get('/ai/recommend'), api.get('/worlds')])
+      .then(([r, w]) => {
+        setRecommend(r.data.data);
+        setWorlds(w.data.data);
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <Spinner label="Đang tải trang chủ..." />;
+  const challenge = recommend[0];
+
+  return (
+    <div className="flex flex-col gap-5">
+      <OngSo message={`Xin chào ${user?.fullName ?? 'bạn'}! Hôm nay mình học gì nào?`} />
+
+      {challenge && (
+        <Card className="bg-gradient-to-br from-honey-400 to-honey-500 text-white">
+          <p className="text-sm font-semibold uppercase opacity-90">⭐ Thử thách hôm nay</p>
+          <p className="mt-1 text-2xl font-extrabold">{challenge.icon ?? '📘'} {challenge.name}</p>
+          <p className="opacity-90">Hoàn thành để nhận +{challenge.xpReward} điểm</p>
+          <Button asChild variant="outline" size="lg" className="mt-3 w-full border-white bg-white text-honey-700">
+            <Link to={`/skill/${challenge.id}`}>Học ngay <ArrowRight className="h-5 w-5" /></Link>
+          </Button>
+        </Card>
+      )}
+
+      <div>
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="text-xl font-bold">Hành trình khám phá</h2>
+          <Link to="/journey" className="font-semibold text-honey-600">Xem tất cả</Link>
+        </div>
+        <div className="flex gap-3 overflow-x-auto pb-2">
+          {worlds.map((w) => (
+            <Link
+              key={w.id}
+              to={`/world/${w.code}`}
+              className="flex min-w-28 flex-col items-center gap-1 rounded-3xl border border-honey-100 bg-white p-4 text-center shadow-sm dark:border-slate-700 dark:bg-slate-800"
+            >
+              <span className="text-4xl">{w.icon}</span>
+              <span className="text-sm font-bold leading-tight">{w.name}</span>
+              <span className="text-xs text-slate-400">{w.skillCount} kỹ năng</span>
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <QuickAction to="/ong-so" icon={<MessageCircleHeart className="h-8 w-8" />} label="Hỏi Ong Số" color="bg-brand-500" />
+        <QuickAction to="/kiem-tra-lua-dao" icon={<ShieldAlert className="h-8 w-8" />} label="Kiểm tra lừa đảo" color="bg-red-500" />
+        <QuickAction to="/leaderboard" icon={<Trophy className="h-8 w-8" />} label="Bảng xếp hạng" color="bg-amber-500" />
+        <QuickAction to="/badges" icon={<Award className="h-8 w-8" />} label="Huy hiệu của tôi" color="bg-purple-500" />
+      </div>
+    </div>
+  );
+}
+
+function QuickAction({ to, icon, label, color }: { to: string; icon: React.ReactNode; label: string; color: string }) {
+  return (
+    <Link to={to} className="flex flex-col items-center gap-2 rounded-3xl bg-white p-5 text-center shadow-sm dark:bg-slate-800">
+      <span className={`flex h-14 w-14 items-center justify-center rounded-2xl text-white ${color}`}>{icon}</span>
+      <span className="font-bold leading-tight">{label}</span>
+    </Link>
+  );
+}

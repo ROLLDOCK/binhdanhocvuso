@@ -1,0 +1,123 @@
+import { useRef, useState } from 'react';
+import { Send, Volume2 } from 'lucide-react';
+import { OngSo } from '@/components/OngSo';
+import { VoiceButton } from '@/components/VoiceButton';
+import { Button } from '@/components/ui/button';
+import { useSpeech } from '@/hooks/useSpeech';
+
+interface Msg { role: 'user' | 'assistant'; content: string }
+
+const SUGGESTIONS = ['OTP là gì?', 'Cách quét mã QR?', 'VNeID dùng để làm gì?', 'Làm sao tránh lừa đảo?'];
+
+export default function AskOngSo() {
+  const { speak } = useSpeech();
+  const [messages, setMessages] = useState<Msg[]>([]);
+  const [input, setInput] = useState('');
+  const [streaming, setStreaming] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const send = async (text: string) => {
+    const message = text.trim();
+    if (!message || streaming) return;
+    setInput('');
+    const history = messages.slice(-8);
+    setMessages((m) => [...m, { role: 'user', content: message }, { role: 'assistant', content: '' }]);
+    setStreaming(true);
+    try {
+      const res = await fetch('/api/ai/tutor', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+          Authorization: `Bearer ${localStorage.getItem('accessToken') ?? ''}`,
+        },
+        body: JSON.stringify({ message, history }),
+      });
+
+      if (!res.ok || !res.body) {
+        const j = await res.json().catch(() => null);
+        appendToLast(j?.message ?? 'Ong Số chưa trả lời được. Vui lòng thử lại sau.');
+        return;
+      }
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let full = '';
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        full += decoder.decode(value, { stream: true });
+        setMessages((m) => {
+          const copy = [...m];
+          copy[copy.length - 1] = { role: 'assistant', content: full };
+          return copy;
+        });
+        scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
+      }
+      if (full) speak(full);
+    } catch {
+      appendToLast('Có lỗi kết nối. Vui lòng thử lại.');
+    } finally {
+      setStreaming(false);
+    }
+  };
+
+  const appendToLast = (txt: string) =>
+    setMessages((m) => {
+      const copy = [...m];
+      copy[copy.length - 1] = { role: 'assistant', content: txt };
+      return copy;
+    });
+
+  return (
+    <div className="flex h-[calc(100vh-9rem)] flex-col">
+      <h1 className="mb-2 text-2xl font-extrabold">Hỏi Ong Số 🐝</h1>
+
+      <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto pb-2">
+        {messages.length === 0 && (
+          <div className="flex flex-col items-center gap-4 pt-6">
+            <OngSo message="Bạn muốn hỏi gì về kỹ năng số? Mình giúp với!" />
+            <div className="flex flex-wrap justify-center gap-2">
+              {SUGGESTIONS.map((s) => (
+                <button key={s} onClick={() => send(s)} className="rounded-full border border-honey-300 bg-white px-4 py-2 font-medium text-honey-700 dark:bg-slate-800">
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {messages.map((m, i) => (
+          <div key={i} className={m.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
+            <div
+              className={
+                m.role === 'user'
+                  ? 'max-w-[85%] rounded-3xl rounded-br-sm bg-brand-500 px-4 py-3 text-lg text-white'
+                  : 'max-w-[85%] rounded-3xl rounded-bl-sm border border-honey-200 bg-white px-4 py-3 text-lg dark:bg-slate-800'
+              }
+            >
+              {m.content || (streaming && i === messages.length - 1 ? 'Ong Số đang nghĩ…' : '')}
+              {m.role === 'assistant' && m.content && (
+                <button onClick={() => speak(m.content)} className="ml-2 align-middle text-honey-600" aria-label="Đọc to">
+                  <Volume2 className="inline h-5 w-5" />
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex items-center gap-2 pt-2">
+        <VoiceButton onText={(t) => send(t)} />
+        <input
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && send(input)}
+          placeholder="Nhập câu hỏi..."
+          className="flex-1 rounded-2xl border-2 border-honey-200 bg-white px-4 py-3 text-lg outline-none focus:border-honey-500 dark:bg-slate-800 dark:border-slate-600"
+        />
+        <Button size="icon" disabled={streaming} onClick={() => send(input)} aria-label="Gửi">
+          <Send className="h-6 w-6" />
+        </Button>
+      </div>
+    </div>
+  );
+}
