@@ -1,0 +1,12 @@
+{
+  "app": {
+    "title": "Bình Dân Học Vụ Số",
+    "headerColor": "#f59e0b",
+    "textColor": "white",
+    "leftButton": "back",
+    "statusBar": "normal"
+  },
+  "listSyncTimeout": 30000,
+  "debug": true,
+  "template": {}
+}

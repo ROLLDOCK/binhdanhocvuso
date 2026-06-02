@@ -1,0 +1,10 @@
+/* Tinh chỉnh nhỏ — chữ to, thân thiện người cao tuổi */
+#app {
+  font-size: 17px;
+}
+.mb-2 {
+  margin-bottom: 8px;
+}
+.world-btn {
+  justify-content: flex-start;
+}
