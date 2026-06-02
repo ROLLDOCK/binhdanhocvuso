@@ -28,6 +28,12 @@ export const refreshSchema = z.object({
   refreshToken: z.string().min(10),
 });
 
+export const zaloLoginSchema = z.object({
+  accessToken: z.string().min(5, 'Thiếu access token Zalo'),
+  phoneToken: z.string().optional(),
+});
+export type ZaloLoginInput = z.infer<typeof zaloLoginSchema>;
+
 export const adminLoginSchema = z.object({
   username: z.string().trim().min(1),
   password: z.string().min(1),

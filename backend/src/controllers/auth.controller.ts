@@ -6,6 +6,7 @@ import { touchStreak } from '../services/gamification.js';
 import { logSecurityEvent } from '../lib/auditLog.js';
 import type { AuthedRequest } from '../middleware/auth.js';
 import { serializeUser } from './user.controller.js';
+import { verifyZaloLogin, getZaloPhone } from '../services/zalo.service.js';
 
 /** Đăng nhập / tạo hồ sơ đơn giản bằng tên + SĐT (+ xã). */
 export async function login(req: AuthedRequest & { valid?: any }, res: Response) {
@@ -38,6 +39,57 @@ export async function login(req: AuthedRequest & { valid?: any }, res: Response)
     include: { commune: true, level: true },
   });
 
+  res.json({ success: true, data: { user: serializeUser(full), ...tokens } });
+}
+
+/** Đăng nhập Zalo Mini App: xác minh access token (+ phone token) qua Zalo Graph API. */
+export async function zaloLogin(req: AuthedRequest & { valid?: any }, res: Response) {
+  const { accessToken, phoneToken } = req.valid;
+  const profile = await verifyZaloLogin(accessToken);
+
+  let phone: string | null = null;
+  if (phoneToken) {
+    try {
+      phone = await getZaloPhone(accessToken, phoneToken);
+    } catch {
+      /* không lấy được SĐT thì bỏ qua */
+    }
+  }
+  // Tránh đụng ràng buộc unique phone nếu số đã thuộc về người khác
+  if (phone) {
+    const other = await prisma.user.findUnique({ where: { phone } });
+    if (other && other.zaloId !== profile.zaloId) phone = null;
+  }
+
+  const lowestLevel = await prisma.level.findFirst({ orderBy: { sortOrder: 'asc' } });
+  let user = await prisma.user.findUnique({ where: { zaloId: profile.zaloId } });
+  if (!user) {
+    user = await prisma.user.create({
+      data: {
+        fullName: profile.name || 'Người dùng Zalo',
+        zaloId: profile.zaloId,
+        avatarUrl: profile.avatar ?? null,
+        phone,
+        levelId: lowestLevel?.id ?? null,
+      },
+    });
+  } else {
+    user = await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        fullName: profile.name || user.fullName,
+        avatarUrl: profile.avatar ?? user.avatarUrl,
+        phone: phone ?? user.phone,
+      },
+    });
+  }
+
+  await touchStreak(user.id);
+  const tokens = generateTokens({ id: user.id, role: user.role, type: 'user' });
+  const full = await prisma.user.findUniqueOrThrow({
+    where: { id: user.id },
+    include: { commune: true, level: true },
+  });
   res.json({ success: true, data: { user: serializeUser(full), ...tokens } });
 }
 

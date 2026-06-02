@@ -28,7 +28,8 @@ model Level {
 model User {
   id            Int       @id @default(autoincrement())
   fullName      String
-  phone         String    @unique
+  phone         String?   @unique
+  zaloId        String?   @unique
   avatarUrl     String?
   ageGroup      String?
   role          String    @default("user")

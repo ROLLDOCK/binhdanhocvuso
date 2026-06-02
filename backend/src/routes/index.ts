@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   loginSchema,
   adminLoginSchema,
+  zaloLoginSchema,
   refreshSchema,
   updateProfileSchema,
   stepCompleteSchema,
@@ -67,6 +68,7 @@ r.get(
 
 // ---- Auth ----
 r.post('/auth/login', loginLimiter, validateBody(loginSchema), asyncHandler(auth.login));
+r.post('/auth/zalo-login', loginLimiter, validateBody(zaloLoginSchema), asyncHandler(auth.zaloLogin));
 r.post('/auth/admin/login', loginLimiter, validateBody(adminLoginSchema), asyncHandler(auth.adminLogin));
 r.post('/auth/refresh', validateBody(refreshSchema), asyncHandler(auth.refresh));
 
