@@ -17,17 +17,21 @@ export default function Home() {
   const [worlds, setWorlds] = useState<World[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [daily, setDaily] = useState<Skill | null>(null);
+
   useEffect(() => {
-    Promise.all([api.get('/ai/recommend'), api.get('/worlds')])
-      .then(([r, w]) => {
+    Promise.all([api.get('/ai/recommend'), api.get('/worlds'), api.get('/daily-challenge')])
+      .then(([r, w, d]) => {
         setRecommend(r.data.data);
         setWorlds(w.data.data);
+        setDaily(d.data.data);
       })
       .finally(() => setLoading(false));
   }, []);
 
   if (loading) return <Spinner label="Đang tải trang chủ..." />;
-  const challenge = recommend[0];
+  // Ưu tiên thử thách hôm nay (cron đặt mỗi ngày), nếu không có thì dùng gợi ý cá nhân
+  const challenge = daily ?? recommend[0];
 
   return (
     <div className="flex flex-col gap-5">

@@ -48,6 +48,22 @@ r.get(
     res.json({ success: true, data });
   }),
 );
+r.get(
+  '/daily-challenge',
+  asyncHandler(async (_req, res) => {
+    const s = await prisma.setting.findUnique({ where: { key: 'daily_challenge' } });
+    const skillId = (s?.value as { skillId?: number } | null)?.skillId;
+    const skill = skillId
+      ? await prisma.skill.findUnique({ where: { id: skillId }, include: { world: true } })
+      : null;
+    res.json({
+      success: true,
+      data: skill
+        ? { id: skill.id, name: skill.name, icon: skill.icon, xpReward: skill.xpReward, worldName: skill.world.name }
+        : null,
+    });
+  }),
+);
 
 // ---- Auth ----
 r.post('/auth/login', loginLimiter, validateBody(loginSchema), asyncHandler(auth.login));
