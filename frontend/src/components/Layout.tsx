@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Home, Compass, MessageCircleHeart, Award, User, Moon, Sun, Flame, ShieldAlert, LogOut } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
+import { EmergencyButton } from '@/components/EmergencyButton';
 import { cn } from '@/lib/utils';
 
 const navItems = [
@@ -55,6 +56,9 @@ export function Layout() {
       <main className="flex-1 px-4 pb-28 pt-4">
         <Outlet />
       </main>
+
+      {/* Nút trợ giúp khẩn (nổi trên mọi trang) */}
+      <EmergencyButton />
 
       {/* Bottom nav */}
       <nav className="fixed bottom-0 left-1/2 z-40 flex w-full max-w-md -translate-x-1/2 justify-around border-t border-honey-100 bg-white px-2 py-2 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] dark:border-slate-700 dark:bg-slate-900">

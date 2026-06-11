@@ -128,6 +128,7 @@ const FEATURED: Record<string, { lessons: LDef[]; questions: QDef[] }> = {
       { type: 'doan_hinh', prompt: 'Đây là biểu tượng gì?', options: ['Mã QR', 'Mã vạch', 'Biểu tượng Wifi', 'Ảnh đại diện'], answer: 0, mediaUrl: QR_IMG, xp: 10 },
       { type: 'doan_hinh', prompt: 'Đâu là việc nên làm trước khi xác nhận thanh toán bằng QR?', options: ['Kiểm tra đúng tên người nhận và số tiền', 'Cho người lạ mượn điện thoại quét hộ', 'Quét bất kỳ mã nào thấy trên đường', 'Tắt máy ngay lập tức'], answer: 0, xp: 10 },
       { type: 'dung_sai', prompt: 'Nên quét mọi mã QR dán ngoài đường kể cả không rõ nguồn gốc.', options: ['Đúng', 'Sai'], answer: 1, xp: 10 },
+      { type: 'chon_nhieu', prompt: 'Khi quét mã QR để thanh toán, nên làm gì? (chọn tất cả)', options: ['Kiểm tra đúng tên người nhận', 'Kiểm tra đúng số tiền', 'Quét mã dán đè lên mã cũ', 'Chỉ quét ở nơi tin cậy'], answer: [0, 1, 3], xp: 15 },
     ],
   },
   otp: {
@@ -140,6 +141,8 @@ const FEATURED: Record<string, { lessons: LDef[]; questions: QDef[] }> = {
       { type: 'dung_sai', prompt: 'Bạn nên đọc mã OTP cho người gọi điện tự xưng là nhân viên ngân hàng.', options: ['Đúng', 'Sai'], answer: 1, xp: 10 },
       { type: 'doan_hinh', prompt: 'Khi có người lạ hỏi mã OTP, bạn nên?', options: ['Từ chối và cúp máy', 'Đọc mã cho họ', 'Gửi ảnh chụp tin nhắn OTP', 'Nhập mã vào link họ gửi'], answer: 0, xp: 10 },
       { type: 'dung_sai', prompt: 'Mã OTP chỉ dùng một lần và sẽ hết hạn sau ít phút.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'nghe_chon', prompt: 'Một người gọi điện nói cần mã OTP để "kiểm tra tài khoản giúp bạn". Bạn nên làm gì?', options: ['Không đọc, cúp máy ngay', 'Đọc mã cho họ', 'Nhắn mã qua Zalo'], answer: 0, xp: 12 },
+      { type: 'chon_nhieu', prompt: 'Những điều TUYỆT ĐỐI KHÔNG làm với mã OTP? (chọn tất cả)', options: ['Đọc cho người gọi điện', 'Gửi ảnh chụp mã OTP', 'Tự nhập khi chính mình giao dịch', 'Nhập vào đường link lạ'], answer: [0, 1, 3], xp: 15 },
     ],
   },
   atm: {
@@ -153,6 +156,7 @@ const FEATURED: Record<string, { lessons: LDef[]; questions: QDef[] }> = {
       { type: 'doan_hinh', prompt: 'Sau khi rút tiền xong, bạn cần nhớ lấy gì?', options: ['Thẻ và hóa đơn', 'Chỉ tiền, bỏ thẻ lại', 'Để máy tự giữ thẻ', 'Nhờ người sau lấy thẻ giúp'], answer: 0, xp: 10 },
       { type: 'keo_tha', prompt: 'Sắp xếp đúng thứ tự các bước rút tiền ATM:', options: ['Đưa thẻ vào máy', 'Nhập mã PIN (che tay)', 'Chọn "Rút tiền" và số tiền', 'Lấy tiền, lấy thẻ và hóa đơn'], answer: [0, 1, 2, 3], xp: 15 },
       { type: 'ghep_cap', prompt: 'Ghép mỗi thứ với mô tả đúng:', options: { left: ['Thẻ ATM', 'Mã PIN', 'Hóa đơn'], right: ['Dùng để rút tiền', 'Mã bí mật cần che', 'Giấy xác nhận giao dịch'] }, answer: [0, 1, 2], xp: 15 },
+      { type: 'nghe_chon', prompt: 'Ở cây ATM, một người lạ đề nghị "giúp bạn rút tiền cho nhanh". Bạn nên làm gì?', options: ['Từ chối, tự mình thao tác', 'Đưa thẻ và mã PIN cho họ', 'Nhờ họ nhập PIN giúp'], answer: 0, xp: 12 },
     ],
   },
   vneid: {
@@ -164,6 +168,7 @@ const FEATURED: Record<string, { lessons: LDef[]; questions: QDef[] }> = {
     questions: [
       { type: 'dung_sai', prompt: 'VNeID mức 2 có thể thay căn cước công dân trong nhiều thủ tục.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
       { type: 'dung_sai', prompt: 'Nên cho người lạ mượn tài khoản VNeID của mình.', options: ['Đúng', 'Sai'], answer: 1, xp: 10 },
+      { type: 'chon_nhieu', prompt: 'VNeID có thể dùng để làm gì? (chọn tất cả đáp án đúng)', options: ['Xuất trình giấy tờ tuỳ thân', 'Làm thủ tục hành chính', 'Tích hợp giấy phép lái xe, BHYT', 'Cho người lạ mượn để vay tiền'], answer: [0, 1, 2], xp: 15 },
     ],
   },
   lua_dao: {
@@ -189,6 +194,7 @@ const FEATURED: Record<string, { lessons: LDef[]; questions: QDef[] }> = {
     questions: [
       { type: 'dung_sai', prompt: 'Có thể nhờ trợ lý AI giải thích một thủ tục bằng tiếng Việt dễ hiểu.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
       { type: 'dung_sai', prompt: 'Nên cung cấp mật khẩu ngân hàng cho AI để được giúp đỡ.', options: ['Đúng', 'Sai'], answer: 1, xp: 10 },
+      { type: 'chon_nhieu', prompt: 'Điều gì KHÔNG nên cung cấp cho trợ lý AI? (chọn tất cả)', options: ['Mật khẩu ngân hàng', 'Mã OTP', 'Câu hỏi về cách nấu ăn', 'Số CMND/CCCD'], answer: [0, 1, 3], xp: 15 },
     ],
   },
 };
