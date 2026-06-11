@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Volume2, Check, X, Undo2 } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { useSpeech } from '@/hooks/useSpeech';
 import { fireConfetti } from '@/components/ConfettiBurst';
+import { SpeakButton } from '@/components/SpeakButton';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
@@ -17,6 +18,7 @@ interface Question {
   mediaUrl?: string | null;
   xp: number;
 }
+interface AnswerResult { correct: boolean; correctAnswer: unknown }
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -31,11 +33,11 @@ export default function Game() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { refreshUser } = useAuth();
-  const { speak } = useSpeech();
+  const { toggleSpeak, speakingId } = useSpeech();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [idx, setIdx] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [result, setResult] = useState<{ correct: boolean } | null>(null);
+  const [result, setResult] = useState<AnswerResult | null>(null);
   const [earned, setEarned] = useState(0);
 
   // Trạng thái cho từng loại
@@ -97,7 +99,7 @@ export default function Game() {
     <div className="flex min-h-[70vh] flex-col gap-5">
       <div className="flex items-center justify-between text-slate-500">
         <span className="font-bold">Câu {idx + 1}/{questions.length}</span>
-        <span className="font-bold text-honey-600">+{earned} điểm</span>
+        <span className="font-bold text-honey-700">+{earned} điểm</span>
       </div>
       <div className="h-2 w-full rounded-full bg-honey-100">
         <div className="h-full rounded-full bg-honey-500 transition-all" style={{ width: `${((idx + (result ? 1 : 0)) / questions.length) * 100}%` }} />
@@ -106,12 +108,10 @@ export default function Game() {
       <div className="rounded-3xl bg-white p-6 shadow-sm dark:bg-slate-800">
         <div className="flex items-start justify-between gap-2">
           <h2 className="text-2xl font-bold leading-snug">{q.prompt}</h2>
-          <button onClick={() => speak(q.prompt)} aria-label="Đọc to" className="shrink-0 rounded-full bg-honey-100 p-2 text-honey-600 dark:bg-slate-700">
-            <Volume2 className="h-5 w-5" />
-          </button>
+          <SpeakButton active={speakingId === 'prompt'} onToggle={() => toggleSpeak(q.prompt, 'prompt')} />
         </div>
         {q.mediaUrl && (
-          <img src={q.mediaUrl} alt="Hình minh hoạ" className="mx-auto mt-4 h-40 w-40 rounded-2xl border border-honey-200 bg-white object-contain p-2" />
+          <img src={q.mediaUrl} alt="Hình minh hoạ cho câu hỏi" className="mx-auto mt-4 h-40 w-40 rounded-2xl border border-honey-200 bg-white object-contain p-2" />
         )}
       </div>
 
@@ -121,6 +121,8 @@ export default function Game() {
           options={(q.options as string[]) ?? (q.type === 'kham_pha' ? ['Tôi đã làm rồi'] : ['Đúng', 'Sai'])}
           selected={selected}
           result={result}
+          speakingId={speakingId}
+          onSpeakOption={(i, text) => toggleSpeak(text, `opt-${i}`)}
           onPick={(i) => {
             setSelected(i);
             post(q.type === 'kham_pha' ? true : i);
@@ -133,7 +135,7 @@ export default function Game() {
         <Ordering
           shuffled={shuffledOrder}
           seq={seq}
-          locked={!!result}
+          result={result}
           onTap={(orig) => setSeq((s) => (s.includes(orig) ? s : [...s, orig]))}
           onUndo={() => setSeq((s) => s.slice(0, -1))}
           onSubmit={() => post(seq)}
@@ -141,13 +143,13 @@ export default function Game() {
         />
       )}
 
-      {/* ----- Ghép cặp ----- */}
+      {/* ----- Ghép cặp (chạm để nối) ----- */}
       {q.type === 'ghep_cap' && (
         <Matching
           lefts={q.options.left as string[]}
           rights={shuffledRights}
           pairs={pairs}
-          locked={!!result}
+          result={result}
           onPick={(li, orig) => setPairs((p) => ({ ...p, [li]: orig }))}
           onSubmit={() => post((q.options.left as string[]).map((_, i) => pairs[i]))}
         />
@@ -156,7 +158,7 @@ export default function Game() {
       {result && (
         <div className="mt-auto flex flex-col gap-3">
           <p className={cn('text-center text-xl font-bold', result.correct ? 'text-green-600' : 'text-amber-600')}>
-            {result.correct ? '🎉 Chính xác!' : 'Gần đúng rồi, cùng xem lại nhé!'}
+            {result.correct ? '🎉 Chính xác!' : 'Chưa đúng — đáp án đúng đã được tô xanh ở trên.'}
           </p>
           <Button size="xl" onClick={next}>{isLast ? 'Hoàn thành' : 'Câu tiếp theo →'}</Button>
         </div>
@@ -166,28 +168,44 @@ export default function Game() {
 }
 
 function SingleChoice({
-  options, selected, result, onPick,
-}: { options: string[]; selected: number | null; result: { correct: boolean } | null; onPick: (i: number) => void }) {
+  options, selected, result, speakingId, onPick, onSpeakOption,
+}: {
+  options: string[]; selected: number | null; result: AnswerResult | null;
+  speakingId: string | null;
+  onPick: (i: number) => void; onSpeakOption: (i: number, text: string) => void;
+}) {
+  const correctIdx = result ? Number(result.correctAnswer) : null;
   return (
     <div className="flex flex-col gap-3">
       {options.map((opt, i) => {
-        const picked = selected === i;
-        const showState = result && picked;
+        const isCorrect = result && correctIdx === i; // đáp án đúng
+        const isWrongPick = result && selected === i && !result.correct; // chọn sai
         return (
-          <button
+          <div
             key={i}
             data-testid="opt"
-            disabled={!!result}
-            onClick={() => onPick(i)}
+            role="button"
+            tabIndex={result ? -1 : 0}
+            onClick={() => !result && onPick(i)}
+            onKeyDown={(e) => !result && e.key === 'Enter' && onPick(i)}
             className={cn(
-              'flex items-center justify-between rounded-2xl border-2 bg-white px-5 py-5 text-left text-xl font-semibold shadow-sm transition dark:bg-slate-800 border-honey-200 dark:border-slate-600',
-              showState && result.correct && 'border-green-500 bg-green-50 dark:bg-green-900/30',
-              showState && !result.correct && 'border-red-500 bg-red-50 dark:bg-red-900/30',
+              'flex items-center justify-between gap-2 rounded-2xl border-2 bg-white px-5 py-5 text-left text-xl font-semibold shadow-sm transition dark:bg-slate-800 border-honey-200 dark:border-slate-600',
+              !result && 'cursor-pointer',
+              isCorrect && 'border-green-500 bg-green-50 dark:bg-green-900/30',
+              isWrongPick && 'border-red-500 bg-red-50 dark:bg-red-900/30',
             )}
           >
             <span>{opt}</span>
-            {showState && (result.correct ? <Check className="h-6 w-6 text-green-600" /> : <X className="h-6 w-6 text-red-600" />)}
-          </button>
+            <span className="flex shrink-0 items-center gap-1" onClick={(e) => e.stopPropagation()}>
+              {isCorrect && <Check className="h-6 w-6 text-green-600" />}
+              {isWrongPick && <X className="h-6 w-6 text-red-600" />}
+              <SpeakButton
+                active={speakingId === `opt-${i}`}
+                onToggle={() => onSpeakOption(i, opt)}
+                className="h-10 w-10 bg-transparent shadow-none"
+              />
+            </span>
+          </div>
         );
       })}
     </div>
@@ -195,17 +213,19 @@ function SingleChoice({
 }
 
 function Ordering({
-  shuffled, seq, locked, total, onTap, onUndo, onSubmit,
+  shuffled, seq, result, total, onTap, onUndo, onSubmit,
 }: {
   shuffled: { text: string; orig: number }[];
-  seq: number[]; locked: boolean; total: number;
+  seq: number[]; result: AnswerResult | null; total: number;
   onTap: (orig: number) => void; onUndo: () => void; onSubmit: () => void;
 }) {
+  const locked = !!result;
   const textOf = (orig: number) => shuffled.find((s) => s.orig === orig)?.text ?? '';
+  const correctSeq = (result && Array.isArray(result.correctAnswer) ? (result.correctAnswer as number[]) : null);
   return (
     <div className="flex flex-col gap-3">
       <div className="rounded-2xl border-2 border-dashed border-honey-300 p-3">
-        <p className="mb-2 text-sm font-semibold text-slate-500">Thứ tự bạn chọn:</p>
+        <p className="mb-2 text-base font-semibold text-slate-500">Thứ tự bạn chọn:</p>
         {seq.length === 0 ? (
           <p className="text-slate-400">Bấm các bước bên dưới theo đúng thứ tự</p>
         ) : (
@@ -216,46 +236,111 @@ function Ordering({
           </ol>
         )}
       </div>
-      <div className="flex flex-wrap gap-2">
-        {shuffled.filter((s) => !seq.includes(s.orig)).map((s) => (
-          <button key={s.orig} disabled={locked} onClick={() => onTap(s.orig)} className="rounded-xl border-2 border-honey-300 bg-white px-4 py-3 text-lg font-medium dark:bg-slate-800">
-            {s.text}
-          </button>
-        ))}
-      </div>
-      <div className="flex gap-2">
-        <Button variant="ghost" size="md" onClick={onUndo} disabled={locked || !seq.length}><Undo2 className="h-5 w-5" /> Hoàn tác</Button>
-        <Button size="lg" className="flex-1" disabled={locked || seq.length !== total} onClick={onSubmit}>Kiểm tra</Button>
-      </div>
+      {!locked && (
+        <>
+          <div className="flex flex-wrap gap-2">
+            {shuffled.filter((s) => !seq.includes(s.orig)).map((s) => (
+              <button key={s.orig} onClick={() => onTap(s.orig)} className="rounded-xl border-2 border-honey-300 bg-white px-4 py-3 text-lg font-medium dark:bg-slate-800">
+                {s.text}
+              </button>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <Button variant="ghost" size="md" onClick={onUndo} disabled={!seq.length}>Hoàn tác</Button>
+            <Button size="lg" className="flex-1" disabled={seq.length !== total} onClick={onSubmit}>Kiểm tra</Button>
+          </div>
+        </>
+      )}
+      {locked && !result?.correct && correctSeq && (
+        <div className="rounded-2xl border-2 border-green-300 bg-green-50 p-3 dark:bg-green-900/30">
+          <p className="mb-1 font-bold text-green-700 dark:text-green-300">Thứ tự đúng:</p>
+          <ol className="space-y-1">
+            {correctSeq.map((orig, i) => (
+              <li key={orig} className="font-semibold text-green-800 dark:text-green-200">{i + 1}. {textOf(orig)}</li>
+            ))}
+          </ol>
+        </div>
+      )}
     </div>
   );
 }
 
 function Matching({
-  lefts, rights, pairs, locked, onPick, onSubmit,
+  lefts, rights, pairs, result, onPick, onSubmit,
 }: {
   lefts: string[]; rights: { text: string; orig: number }[];
-  pairs: Record<number, number>; locked: boolean;
+  pairs: Record<number, number>; result: AnswerResult | null;
   onPick: (li: number, orig: number) => void; onSubmit: () => void;
 }) {
+  const locked = !!result;
+  const [activeLeft, setActiveLeft] = useState<number | null>(null);
   const allPicked = lefts.every((_, i) => pairs[i] !== undefined);
+  const correct = (result && Array.isArray(result.correctAnswer) ? (result.correctAnswer as number[]) : null);
+  const textOfRight = (orig?: number) => (orig === undefined ? '' : rights.find((r) => r.orig === orig)?.text ?? '');
+  // các right đã được dùng (để mờ đi)
+  const used = new Set(Object.values(pairs));
+
   return (
     <div className="flex flex-col gap-3">
-      {lefts.map((l, li) => (
-        <div key={li} className="flex items-center gap-3 rounded-2xl border-2 border-honey-200 bg-white p-3 dark:bg-slate-800 dark:border-slate-600">
-          <span className="w-24 shrink-0 font-bold">{l}</span>
-          <select
-            disabled={locked}
-            value={pairs[li] ?? ''}
-            onChange={(e) => onPick(li, Number(e.target.value))}
-            className="flex-1 rounded-xl border-2 border-honey-200 bg-honey-50 px-3 py-3 text-lg dark:bg-slate-700 dark:border-slate-600"
+      <p className="text-base font-semibold text-slate-500">Bấm 1 ô bên trái, rồi bấm ô bên phải để nối.</p>
+      {lefts.map((l, li) => {
+        const ok = locked && correct && pairs[li] === correct[li];
+        const wrong = locked && correct && pairs[li] !== correct[li];
+        return (
+          <div
+            key={li}
+            className={cn(
+              'flex items-center gap-2 rounded-2xl border-2 bg-white p-3 dark:bg-slate-800',
+              activeLeft === li ? 'border-brand-500 ring-2 ring-brand-200' : 'border-honey-200 dark:border-slate-600',
+              ok && 'border-green-500 bg-green-50 dark:bg-green-900/30',
+              wrong && 'border-red-500 bg-red-50 dark:bg-red-900/30',
+            )}
           >
-            <option value="">— Chọn —</option>
-            {rights.map((r) => <option key={r.orig} value={r.orig}>{r.text}</option>)}
-          </select>
-        </div>
-      ))}
-      <Button size="lg" disabled={locked || !allPicked} onClick={onSubmit}>Kiểm tra</Button>
+            <button
+              type="button"
+              data-testid="match-left"
+              disabled={locked}
+              onClick={() => setActiveLeft(li)}
+              className="w-28 shrink-0 text-left font-bold"
+            >
+              {l}
+            </button>
+            <span className="text-slate-400">→</span>
+            <span className="flex-1 rounded-xl bg-honey-50 px-3 py-2 text-lg dark:bg-slate-700">
+              {pairs[li] !== undefined ? textOfRight(pairs[li]) : <span className="text-slate-400">— chọn —</span>}
+            </span>
+            {ok && <Check className="h-6 w-6 shrink-0 text-green-600" />}
+            {wrong && <span className="shrink-0 text-sm font-semibold text-green-700 dark:text-green-300">đúng: {textOfRight(correct![li])}</span>}
+          </div>
+        );
+      })}
+
+      {!locked && (
+        <>
+          <div className="flex flex-wrap gap-2">
+            {rights.map((r) => (
+              <button
+                key={r.orig}
+                data-testid="match-right"
+                disabled={activeLeft === null}
+                onClick={() => {
+                  if (activeLeft === null) return;
+                  onPick(activeLeft, r.orig);
+                  setActiveLeft(null);
+                }}
+                className={cn(
+                  'rounded-xl border-2 border-honey-300 bg-white px-4 py-3 text-lg font-medium dark:bg-slate-800',
+                  used.has(r.orig) && 'opacity-40',
+                  activeLeft === null && 'opacity-60',
+                )}
+              >
+                {r.text}
+              </button>
+            ))}
+          </div>
+          <Button size="lg" disabled={!allPicked} onClick={onSubmit}>Kiểm tra</Button>
+        </>
+      )}
     </div>
   );
 }

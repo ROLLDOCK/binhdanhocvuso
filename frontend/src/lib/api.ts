@@ -1,4 +1,6 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios';
+import { getAccessToken, getRefreshToken, setTokens, clearAuth } from './token';
+import { navigateTo } from '@/platform/navigation';
 
 // Dùng /api tương đối (Vite proxy/Apache proxy) — không bake VITE_API_URL.
 const api = axios.create({
@@ -7,7 +9,7 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('accessToken');
+  const token = getAccessToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
@@ -44,12 +46,11 @@ api.interceptors.response.use(
       }
       isRefreshing = true;
       try {
-        const refreshToken = localStorage.getItem('refreshToken');
+        const refreshToken = getRefreshToken();
         if (!refreshToken) throw new Error('No refresh token');
         const resp = await api.post('/auth/refresh', { refreshToken });
         const { accessToken, refreshToken: newRt } = resp.data.data;
-        localStorage.setItem('accessToken', accessToken);
-        localStorage.setItem('refreshToken', newRt);
+        setTokens(accessToken, newRt);
         isRefreshing = false;
         onRefreshed(accessToken);
         original.headers.Authorization = `Bearer ${accessToken}`;
@@ -57,10 +58,8 @@ api.interceptors.response.use(
       } catch (e) {
         isRefreshing = false;
         onRefreshFailed(e);
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('refreshToken');
-        localStorage.removeItem('user');
-        if (!window.location.pathname.includes('/login')) window.location.href = '/login';
+        clearAuth();
+        if (!window.location.pathname.includes('/login')) navigateTo('/login', { replace: true });
         return Promise.reject(e);
       }
     }

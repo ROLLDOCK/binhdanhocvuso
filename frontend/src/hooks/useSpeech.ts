@@ -1,28 +1,28 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ttsSupported, sttSupported, getViVoice } from '@/platform/speech';
 
-/** TTS (đọc to) + STT (nói để nhập) bằng Web Speech API, tiếng Việt. */
+/** TTS (đọc to) + STT (nói để nhập) qua lớp platform/speech, tiếng Việt. */
 export function useSpeech() {
-  const [speaking, setSpeaking] = useState(false);
+  // id của nội dung đang được đọc (để mỗi nút "Nghe" biết mình có đang đọc không).
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef<any>(null);
 
-  const ttsSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
-  const sttSupported =
-    typeof window !== 'undefined' &&
-    !!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
-
+  /** Đọc to `text`. `id` để phân biệt nội dung (mặc định '_'); nhờ đó bấm nghe nội dung
+   *  khác trong khi đang đọc sẽ CHUYỂN sang nội dung mới (không bị dừng nhầm). */
   const speak = useCallback(
-    (text: string) => {
+    (text: string, id = '_') => {
       if (!ttsSupported || !text) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'vi-VN';
       u.rate = 0.95;
-      const viVoice = window.speechSynthesis.getVoices().find((v) => v.lang?.startsWith('vi'));
+      const viVoice = getViVoice();
       if (viVoice) u.voice = viVoice;
-      u.onstart = () => setSpeaking(true);
-      u.onend = () => setSpeaking(false);
-      u.onerror = () => setSpeaking(false);
+      u.onstart = () => setSpeakingId(id);
+      u.onend = () => setSpeakingId((cur) => (cur === id ? null : cur));
+      u.onerror = () => setSpeakingId((cur) => (cur === id ? null : cur));
+      setSpeakingId(id); // đặt ngay để UI phản hồi tức thì
       window.speechSynthesis.speak(u);
     },
     [ttsSupported],
@@ -30,8 +30,17 @@ export function useSpeech() {
 
   const stop = useCallback(() => {
     if (ttsSupported) window.speechSynthesis.cancel();
-    setSpeaking(false);
+    setSpeakingId(null);
   }, [ttsSupported]);
+
+  /** Bấm nghe 1 nội dung: đang đọc chính nó thì dừng, ngược lại đọc nó. */
+  const toggleSpeak = useCallback(
+    (text: string, id: string) => {
+      if (speakingId === id) stop();
+      else speak(text, id);
+    },
+    [speakingId, speak, stop],
+  );
 
   const listen = useCallback(
     (onResult: (text: string) => void) => {
@@ -58,5 +67,16 @@ export function useSpeech() {
 
   useEffect(() => () => stop(), [stop]);
 
-  return { speak, stop, listen, stopListening, speaking, listening, ttsSupported, sttSupported };
+  return {
+    speak,
+    stop,
+    toggleSpeak,
+    speakingId,
+    speaking: speakingId !== null,
+    listen,
+    stopListening,
+    listening,
+    ttsSupported,
+    sttSupported,
+  };
 }

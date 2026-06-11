@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { UserDTO, LoginInput } from '@shared/schema';
 import api from '@/lib/api';
+import { getAccessToken, getStoredUserRaw, setStoredUser, setTokens, clearAuth } from '@/lib/token';
 
 interface AuthState {
   user: UserDTO | null;
@@ -15,18 +16,18 @@ const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUserState] = useState<UserDTO | null>(() => {
-    const raw = localStorage.getItem('user');
+    const raw = getStoredUserRaw();
     return raw ? (JSON.parse(raw) as UserDTO) : null;
   });
   const [loading, setLoading] = useState(true);
 
   const setUser = useCallback((u: UserDTO) => {
     setUserState(u);
-    localStorage.setItem('user', JSON.stringify(u));
+    setStoredUser(u);
   }, []);
 
   const refreshUser = useCallback(async () => {
-    if (!localStorage.getItem('accessToken')) {
+    if (!getAccessToken()) {
       setLoading(false);
       return;
     }
@@ -47,8 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(
     async (input: LoginInput) => {
       const { data } = await api.post('/auth/login', input);
-      localStorage.setItem('accessToken', data.data.accessToken);
-      localStorage.setItem('refreshToken', data.data.refreshToken);
+      setTokens(data.data.accessToken, data.data.refreshToken);
       setUser(data.data.user);
       return data.data.user as UserDTO;
     },
@@ -56,9 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(() => {
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
-    localStorage.removeItem('user');
+    clearAuth();
     setUserState(null);
   }, []);
 

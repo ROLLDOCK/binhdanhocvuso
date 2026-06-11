@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import { Layout } from './components/Layout';
 import { Spinner } from './components/ui/spinner';
+import { NavigationBridge } from './platform/NavigationBridge';
 
 const Login = lazy(() => import('./pages/Login'));
 const Home = lazy(() => import('./pages/Home'));
@@ -27,6 +28,7 @@ function Protected({ children }: { children: ReactNode }) {
 export default function App() {
   return (
     <Suspense fallback={<div className="flex min-h-screen items-center justify-center"><Spinner label="Đang tải..." /></div>}>
+      <NavigationBridge />
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/admin/*" element={<AdminApp />} />

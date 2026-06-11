@@ -2,8 +2,10 @@ import { useRef, useState } from 'react';
 import { ShieldAlert, Camera, Send } from 'lucide-react';
 import api from '@/lib/api';
 import { OngSo } from '@/components/OngSo';
+import { SpeakButton } from '@/components/SpeakButton';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { useSpeech } from '@/hooks/useSpeech';
 
 interface ScamResult {
   riskLevel: 'an_toan' | 'nghi_ngo' | 'nguy_hiem';
@@ -20,6 +22,7 @@ const RISK_UI: Record<string, { label: string; cls: string; emoji: string }> = {
 };
 
 export default function AntiScam() {
+  const { toggleSpeak, speakingId } = useSpeech();
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ScamResult | null>(null);
@@ -78,9 +81,22 @@ export default function AntiScam() {
 
       {result && ui && (
         <Card className={`border-2 ${ui.cls}`}>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <p className="text-2xl font-extrabold">{ui.emoji} {ui.label}</p>
-            <span className="text-lg font-bold">Rủi ro: {result.score}/100</span>
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="text-lg font-bold">{result.score}/100</span>
+              <SpeakButton
+                active={speakingId === 'scam'}
+                onToggle={() =>
+                  toggleSpeak(
+                    `${ui.label}. ${result.summary}. ` +
+                      (result.reasons?.length ? `Dấu hiệu: ${result.reasons.join('. ')}. ` : '') +
+                      (result.advice?.length ? `Nên làm: ${result.advice.join('. ')}.` : ''),
+                    'scam',
+                  )
+                }
+              />
+            </div>
           </div>
           <p className="mt-2 text-lg font-medium">{result.summary}</p>
           {result.reasons?.length > 0 && (

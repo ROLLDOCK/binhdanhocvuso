@@ -1,16 +1,18 @@
 import { useRef, useState } from 'react';
-import { Send, Volume2 } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { OngSo } from '@/components/OngSo';
 import { VoiceButton } from '@/components/VoiceButton';
+import { SpeakButton } from '@/components/SpeakButton';
 import { Button } from '@/components/ui/button';
 import { useSpeech } from '@/hooks/useSpeech';
+import { getAccessToken } from '@/lib/token';
 
 interface Msg { role: 'user' | 'assistant'; content: string }
 
 const SUGGESTIONS = ['OTP là gì?', 'Cách quét mã QR?', 'VNeID dùng để làm gì?', 'Làm sao tránh lừa đảo?'];
 
 export default function AskOngSo() {
-  const { speak } = useSpeech();
+  const { toggleSpeak, speakingId } = useSpeech();
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
   const [streaming, setStreaming] = useState(false);
@@ -29,7 +31,7 @@ export default function AskOngSo() {
         headers: {
           'Content-Type': 'application/json',
           'X-Requested-With': 'XMLHttpRequest',
-          Authorization: `Bearer ${localStorage.getItem('accessToken') ?? ''}`,
+          Authorization: `Bearer ${getAccessToken() ?? ''}`,
         },
         body: JSON.stringify({ message, history }),
       });
@@ -53,7 +55,7 @@ export default function AskOngSo() {
         });
         scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
       }
-      if (full) speak(full);
+      // Không tự đọc — người dùng bấm nút loa nếu muốn nghe (tránh đọc tràn lan câu dài).
     } catch {
       appendToLast('Có lỗi kết nối. Vui lòng thử lại.');
     } finally {
@@ -96,9 +98,13 @@ export default function AskOngSo() {
             >
               {m.content || (streaming && i === messages.length - 1 ? 'Ong Số đang nghĩ…' : '')}
               {m.role === 'assistant' && m.content && (
-                <button onClick={() => speak(m.content)} className="ml-2 align-middle text-honey-600" aria-label="Đọc to">
-                  <Volume2 className="inline h-5 w-5" />
-                </button>
+                <span className="ml-2 inline-flex align-middle">
+                  <SpeakButton
+                    active={speakingId === `msg-${i}`}
+                    onToggle={() => toggleSpeak(m.content, `msg-${i}`)}
+                    className="h-9 w-9 bg-transparent shadow-none"
+                  />
+                </span>
               )}
             </div>
           </div>

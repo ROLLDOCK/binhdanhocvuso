@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Spinner } from '@/components/ui/spinner';
+import { FontSizeControl } from '@/components/FontSizeControl';
 
 export default function Profile() {
   const { user } = useAuth();
@@ -25,7 +26,12 @@ export default function Profile() {
 
   if (loading || !progress) return <Spinner label="Đang tải hồ sơ..." />;
   const nextLevel = progress.nextLevel;
-  const pctToNext = nextLevel ? Math.min(100, Math.round(((user?.totalXp ?? 0) / nextLevel.minXp) * 100)) : 100;
+  const xp = user?.totalXp ?? 0;
+  const curMin = progress.currentLevel?.minXp ?? 0;
+  // % tiến độ TRONG dải cấp hiện tại (xp - đáy cấp) / (đáy cấp kế - đáy cấp hiện tại).
+  const pctToNext = nextLevel
+    ? Math.max(0, Math.min(100, Math.round(((xp - curMin) / Math.max(1, nextLevel.minXp - curMin)) * 100)))
+    : 100;
 
   return (
     <div className="flex flex-col gap-4">
@@ -36,7 +42,7 @@ export default function Profile() {
         <p className="mt-1 inline-block rounded-full bg-honey-500 px-4 py-1 text-lg font-bold text-white">{user?.level?.name}</p>
         {nextLevel && (
           <div className="mt-3 text-left">
-            <p className="text-sm text-slate-500">Còn {Math.max(0, nextLevel.minXp - (user?.totalXp ?? 0))} điểm để lên {nextLevel.name}</p>
+            <p className="text-base text-slate-600 dark:text-slate-300">Còn {Math.max(0, nextLevel.minXp - xp)} điểm để lên {nextLevel.name}</p>
             <Progress value={pctToNext} className="mt-1" />
           </div>
         )}
@@ -71,7 +77,7 @@ export default function Profile() {
             {pending.map((t) => (
               <Link key={t.id} to={`/skill/${t.skillId}`} className="flex items-center justify-between rounded-2xl bg-amber-50 px-4 py-3 font-semibold text-amber-800">
                 <span>Thực hành: {t.skill?.name}</span>
-                <span className="text-honey-600">Làm ngay →</span>
+                <span className="text-honey-700">Làm ngay →</span>
               </Link>
             ))}
           </div>
@@ -82,6 +88,8 @@ export default function Profile() {
         <Link to="/badges" className="rounded-2xl bg-purple-500 p-4 text-center font-bold text-white">🏅 {progress.badges} huy hiệu</Link>
         <Link to="/leaderboard" className="rounded-2xl bg-amber-500 p-4 text-center font-bold text-white">🏆 Bảng xếp hạng</Link>
       </div>
+
+      <FontSizeControl />
     </div>
   );
 }
@@ -91,7 +99,7 @@ function Stat({ icon, value, label }: { icon: React.ReactNode; value: React.Reac
     <Card className="flex flex-col items-center gap-1 p-3 text-center">
       <span className="text-honey-600">{icon}</span>
       <span className="text-xl font-extrabold">{value}</span>
-      <span className="text-xs text-slate-500">{label}</span>
+      <span className="text-sm text-slate-500">{label}</span>
     </Card>
   );
 }

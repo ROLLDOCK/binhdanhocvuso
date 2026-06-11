@@ -4,6 +4,7 @@ import { MessageCircleHeart, ShieldAlert, Trophy, Award, ArrowRight } from 'luci
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { OngSo } from '@/components/OngSo';
+import { Onboarding, hasOnboarded } from '@/components/Onboarding';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -18,6 +19,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
 
   const [daily, setDaily] = useState<Skill | null>(null);
+  const [showOnboard, setShowOnboard] = useState(!hasOnboarded());
 
   useEffect(() => {
     Promise.all([api.get('/ai/recommend'), api.get('/worlds'), api.get('/daily-challenge')])
@@ -35,6 +37,7 @@ export default function Home() {
 
   return (
     <div className="flex flex-col gap-5">
+      {showOnboard && <Onboarding onDone={() => setShowOnboard(false)} />}
       <OngSo message={`Xin chào ${user?.fullName ?? 'bạn'}! Hôm nay mình học gì nào?`} />
 
       {challenge && (
@@ -51,7 +54,7 @@ export default function Home() {
       <div>
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-xl font-bold">Hành trình khám phá</h2>
-          <Link to="/journey" className="font-semibold text-honey-600">Xem tất cả</Link>
+          <Link to="/journey" className="font-semibold text-honey-700">Xem tất cả</Link>
         </div>
         <div className="flex gap-3 overflow-x-auto pb-2">
           {worlds.map((w) => (
@@ -62,7 +65,7 @@ export default function Home() {
             >
               <span className="text-4xl">{w.icon}</span>
               <span className="text-sm font-bold leading-tight">{w.name}</span>
-              <span className="text-xs text-slate-400">{w.skillCount} kỹ năng</span>
+              <span className="text-sm text-slate-500">{w.skillCount} kỹ năng</span>
             </Link>
           ))}
         </div>

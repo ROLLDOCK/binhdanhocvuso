@@ -32,10 +32,10 @@ export function Layout() {
           <span className="flex items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-base font-bold">
             <Flame className="h-5 w-5" /> {user?.currentStreak ?? 0}
           </span>
-          <Link to="/kiem-tra-lua-dao" aria-label="Kiểm tra lừa đảo" className="rounded-full p-2 hover:bg-white/20">
+          <Link to="/kiem-tra-lua-dao" aria-label="Kiểm tra lừa đảo" className="rounded-full p-2.5 hover:bg-white/20">
             <ShieldAlert className="h-6 w-6" />
           </Link>
-          <button onClick={toggle} aria-label="Đổi giao diện" className="rounded-full p-2 hover:bg-white/20">
+          <button onClick={toggle} aria-label="Đổi giao diện" className="rounded-full p-2.5 hover:bg-white/20">
             {dark ? <Sun className="h-6 w-6" /> : <Moon className="h-6 w-6" />}
           </button>
           <button
@@ -44,7 +44,7 @@ export function Layout() {
               navigate('/login');
             }}
             aria-label="Đăng xuất"
-            className="rounded-full p-2 hover:bg-white/20"
+            className="rounded-full p-2.5 hover:bg-white/20"
           >
             <LogOut className="h-6 w-6" />
           </button>
@@ -65,8 +65,8 @@ export function Layout() {
             end={n.end}
             className={({ isActive }) =>
               cn(
-                'flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-1 text-xs font-semibold',
-                isActive ? 'text-honey-600' : 'text-slate-400',
+                'flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-sm font-semibold',
+                isActive ? 'text-honey-700' : 'text-slate-500',
               )
             }
           >

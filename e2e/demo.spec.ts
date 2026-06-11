@@ -6,11 +6,22 @@ function randomPhone() {
 }
 
 async function login(page: Page, name: string) {
+  // Đặt sẵn cờ onboarding để overlay hướng dẫn KHÔNG hiện (tránh race chặn click).
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem('onboarded_v1', '1');
+    } catch {
+      /* bỏ qua nếu storage bị chặn */
+    }
+  });
   await page.goto('/login');
   await page.getByPlaceholder('Ví dụ: Nguyễn Thị Lan').fill(name);
   await page.getByPlaceholder('0xxxxxxxxx').fill(randomPhone());
   await page.getByRole('button', { name: /Bắt đầu học/ }).click();
   await expect(page).toHaveURL('http://localhost:5173/');
+  // Phòng hờ: nếu overlay vẫn hiện (vd cờ chưa kịp áp), đóng đi.
+  const skip = page.getByRole('button', { name: 'Bỏ qua' });
+  if (await skip.isVisible().catch(() => false)) await skip.click();
 }
 
 test('Đăng nhập và thấy trang chủ', async ({ page }) => {
@@ -66,7 +77,7 @@ test('Game kéo thả (sắp thứ tự) ở kỹ năng ATM', async ({ page }) =
     await Promise.race([
       page.getByTestId('opt').first().waitFor({ state: 'visible' }).catch(() => {}),
       page.getByText('Thứ tự bạn chọn:').waitFor({ state: 'visible' }).catch(() => {}),
-      page.locator('select').first().waitFor({ state: 'visible' }).catch(() => {}),
+      page.getByTestId('match-left').first().waitFor({ state: 'visible' }).catch(() => {}),
     ]);
     const ordering = page.getByText('Thứ tự bạn chọn:');
     if (await ordering.isVisible().catch(() => false)) {
@@ -79,10 +90,13 @@ test('Game kéo thả (sắp thứ tự) ở kỹ năng ATM', async ({ page }) =
       const opt = page.getByTestId('opt').first();
       if (await opt.isVisible().catch(() => false)) await opt.click();
       else {
-        // ghép cặp: chọn lựa chọn đầu cho mỗi select rồi kiểm tra
-        const selects = page.locator('select');
-        const n = await selects.count();
-        for (let s = 0; s < n; s++) await selects.nth(s).selectOption({ index: 1 });
+        // ghép cặp (chạm để nối): mỗi ô trái -> chọn 1 ô phải còn lại rồi kiểm tra
+        const lefts = page.getByTestId('match-left');
+        const n = await lefts.count();
+        for (let s = 0; s < n; s++) {
+          await lefts.nth(s).click();
+          await page.getByTestId('match-right').nth(s).click();
+        }
         await page.getByRole('button', { name: 'Kiểm tra' }).click();
       }
     }

@@ -23,15 +23,23 @@ export default function World() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link to="/journey" className="flex items-center gap-1 font-semibold text-honey-600">
+      <Link to="/journey" className="flex items-center gap-1 font-semibold text-honey-700">
         <ArrowLeft className="h-5 w-5" /> Hành trình
       </Link>
       <h1 className="text-2xl font-extrabold">{skills[0]?.worldName ?? 'Kỹ năng'}</h1>
-      <div className="flex flex-col gap-3">
-        {skills.map((s) => (
-          <SkillCard key={s.id} skill={s} />
-        ))}
-      </div>
+      {skills.length === 0 ? (
+        <div className="mt-6 flex flex-col items-center gap-3 text-center text-slate-500">
+          <span className="text-5xl">🌱</span>
+          <p className="text-lg">Thế giới này chưa có kỹ năng. Hãy quay lại sau nhé!</p>
+          <Link to="/journey" className="font-bold text-honey-700">← Chọn thế giới khác</Link>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3">
+          {skills.map((s) => (
+            <SkillCard key={s.id} skill={s} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

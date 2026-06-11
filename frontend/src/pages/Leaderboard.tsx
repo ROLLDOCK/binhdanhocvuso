@@ -65,7 +65,7 @@ export default function Leaderboard() {
                 <p className="text-lg font-bold">{e.fullName}{e.isMe && ' (Bạn)'}</p>
                 <p className="text-sm text-slate-400">{e.commune ?? e.level ?? ''}</p>
               </div>
-              <span className="font-extrabold text-honey-600">{e.totalXp}</span>
+              <span className="font-extrabold text-honey-700">{e.totalXp}</span>
             </div>
           ))}
         </div>

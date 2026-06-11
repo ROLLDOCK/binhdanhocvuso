@@ -1,22 +1,28 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
+import { PlatformRouter } from './platform/router';
 import './index.css';
 import App from './App';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { SocketProvider } from './context/SocketContext';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { initFontScale } from './lib/fontScale';
+
+initFontScale(); // áp cỡ chữ người dùng đã chọn trước khi render
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    <PlatformRouter>
       <ThemeProvider>
         <AuthProvider>
           <SocketProvider>
-            <App />
+            <ErrorBoundary>
+              <App />
+            </ErrorBoundary>
           </SocketProvider>
         </AuthProvider>
       </ThemeProvider>
-    </BrowserRouter>
+    </PlatformRouter>
   </StrictMode>,
 );

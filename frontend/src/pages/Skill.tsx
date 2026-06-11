@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Volume2, Camera, CheckCircle2, Clock, Square } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, Camera, CheckCircle2, Clock, ArrowRight, Home as HomeIcon } from 'lucide-react';
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { useSpeech } from '@/hooks/useSpeech';
 import { fireConfetti } from '@/components/ConfettiBurst';
+import { SpeakButton } from '@/components/SpeakButton';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Spinner } from '@/components/ui/spinner';
 
 interface Lesson { id: number; step: string; title: string; content: string }
+interface NextSkill { id: number; name: string; icon?: string | null }
 interface SkillDetail {
   id: number; name: string; icon?: string | null; xpReward: number;
   world: { name: string };
@@ -25,17 +27,26 @@ export default function Skill() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { refreshUser } = useAuth();
-  const { speak, stop, speaking } = useSpeech();
+  const { toggleSpeak, speakingId } = useSpeech();
   const [skill, setSkill] = useState<SkillDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [practiceResult, setPracticeResult] = useState<any>(null);
   const [uploading, setUploading] = useState(false);
+  const [nextSkill, setNextSkill] = useState<NextSkill | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(() => {
     api.get(`/skills/${id}`).then((r) => setSkill(r.data.data)).finally(() => setLoading(false));
   }, [id]);
   useEffect(() => { load(); }, [load]);
+
+  // Gợi ý kỹ năng tiếp theo (cho CTA khi hoàn thành) — bỏ qua chính kỹ năng đang học.
+  useEffect(() => {
+    api
+      .get('/ai/recommend')
+      .then((r) => setNextSkill((r.data.data as NextSkill[]).find((s) => s.id !== Number(id)) ?? null))
+      .catch(() => undefined);
+  }, [id]);
 
   if (loading || !skill) return <Spinner label="Đang mở bài học..." />;
   const p = skill.progress;
@@ -78,7 +89,7 @@ export default function Skill() {
 
   return (
     <div className="flex flex-col gap-4">
-      <button onClick={() => navigate(-1)} className="flex items-center gap-1 font-semibold text-honey-600">
+      <button onClick={() => navigate(-1)} className="flex items-center gap-1 font-semibold text-honey-700">
         <ArrowLeft className="h-5 w-5" /> Quay lại
       </button>
 
@@ -91,7 +102,7 @@ export default function Skill() {
       {/* Bước 1: Nhận diện */}
       <StepCard label={STEP_LABEL.recognize} done={!!p?.recognizeCompleted}>
         {lessonsByStep('recognize').map((l) => (
-          <LessonBlock key={l.id} lesson={l} onSpeak={speak} onStop={stop} speaking={speaking} />
+          <LessonBlock key={l.id} lesson={l} speakingId={speakingId} onToggleSpeak={toggleSpeak} />
         ))}
         {!p?.recognizeCompleted && (
           <Button size="lg" className="w-full" onClick={() => markStep('recognize')}>Đã hiểu, tiếp tục →</Button>
@@ -101,7 +112,7 @@ export default function Skill() {
       {/* Bước 2: Hiểu + trả lời câu hỏi */}
       <StepCard label={STEP_LABEL.understand} done={!!p?.understandCompleted}>
         {lessonsByStep('understand').map((l) => (
-          <LessonBlock key={l.id} lesson={l} onSpeak={speak} onStop={stop} speaking={speaking} />
+          <LessonBlock key={l.id} lesson={l} speakingId={speakingId} onToggleSpeak={toggleSpeak} />
         ))}
         {skill.questions.length > 0 ? (
           <Button variant="brand" size="lg" className="w-full" onClick={() => navigate(`/skill/${skill.id}/game`)}>
@@ -117,7 +128,7 @@ export default function Skill() {
       {/* Bước 3: Thực hành */}
       <StepCard label={STEP_LABEL.practice} done={!!p?.practiceCompleted}>
         {lessonsByStep('practice').map((l) => (
-          <LessonBlock key={l.id} lesson={l} onSpeak={speak} onStop={stop} speaking={speaking} />
+          <LessonBlock key={l.id} lesson={l} speakingId={speakingId} onToggleSpeak={toggleSpeak} />
         ))}
         {!p?.practiceCompleted && (
           <>
@@ -142,9 +153,24 @@ export default function Skill() {
       </StepCard>
 
       {p?.progressPercent === 100 && (
-        <Card className="flex items-center gap-3 bg-green-50 dark:bg-green-900/30">
-          <CheckCircle2 className="h-8 w-8 text-green-600" />
-          <p className="text-lg font-bold text-green-700 dark:text-green-300">Hoàn thành kỹ năng này! +{skill.xpReward} điểm</p>
+        <Card className="flex flex-col gap-3 bg-green-50 dark:bg-green-900/30">
+          <div className="flex items-center gap-3">
+            <CheckCircle2 className="h-8 w-8 shrink-0 text-green-600" />
+            <p className="text-lg font-bold text-green-700 dark:text-green-300">Hoàn thành kỹ năng này! +{skill.xpReward} điểm</p>
+          </div>
+          {nextSkill && (
+            <Button variant="success" size="lg" className="w-full" onClick={() => navigate(`/skill/${nextSkill.id}`)}>
+              {nextSkill.icon ?? '📘'} Học tiếp: {nextSkill.name} <ArrowRight className="h-5 w-5" />
+            </Button>
+          )}
+          <div className="flex gap-2">
+            <Button asChild variant="outline" size="md" className="flex-1">
+              <Link to="/journey">Khám phá thêm</Link>
+            </Button>
+            <Button asChild variant="ghost" size="md" className="flex-1">
+              <Link to="/"><HomeIcon className="h-5 w-5" /> Trang chủ</Link>
+            </Button>
+          </div>
         </Card>
       )}
     </div>
@@ -164,19 +190,18 @@ function StepCard({ label, done, children }: { label: string; done: boolean; chi
 }
 
 function LessonBlock({
-  lesson, onSpeak, onStop, speaking,
-}: { lesson: Lesson; onSpeak: (t: string) => void; onStop: () => void; speaking: boolean }) {
+  lesson, speakingId, onToggleSpeak,
+}: { lesson: Lesson; speakingId: string | null; onToggleSpeak: (t: string, id: string) => void }) {
+  const sid = `lesson-${lesson.id}`;
   return (
     <div className="rounded-2xl bg-honey-50 p-4 dark:bg-slate-700/40">
       <div className="mb-1 flex items-start justify-between gap-2">
         <h3 className="text-lg font-bold">{lesson.title}</h3>
-        <button
-          onClick={() => (speaking ? onStop() : onSpeak(`${lesson.title}. ${lesson.content}`))}
-          className="shrink-0 rounded-full bg-white p-2 text-honey-600 shadow dark:bg-slate-800"
-          aria-label="Đọc to"
-        >
-          {speaking ? <Square className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
-        </button>
+        <SpeakButton
+          variant="pill"
+          active={speakingId === sid}
+          onToggle={() => onToggleSpeak(`${lesson.title}. ${lesson.content}`, sid)}
+        />
       </div>
       <p className="text-lg leading-relaxed text-slate-700 dark:text-slate-200">{lesson.content}</p>
     </div>
