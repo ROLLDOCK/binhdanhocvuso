@@ -6,8 +6,21 @@ import { z } from 'zod';
  */
 
 // ----- Hằng số miền -----
-export const QUESTION_TYPES = ['doan_hinh', 'dung_sai', 'ghep_cap', 'keo_tha', 'kham_pha'] as const;
+// chon_nhieu: chọn nhiều đáp án đúng (answer = number[]).
+// nghe_chon: Ong Số đọc to tình huống rồi chọn 1 đáp án (answer = number, như trắc nghiệm).
+export const QUESTION_TYPES = [
+  'doan_hinh',
+  'dung_sai',
+  'ghep_cap',
+  'keo_tha',
+  'kham_pha',
+  'chon_nhieu',
+  'nghe_chon',
+] as const;
 export type QuestionType = (typeof QUESTION_TYPES)[number];
+
+export const MEDIA_TYPES = ['image', 'icon', 'video', 'audio'] as const;
+export type MediaType = (typeof MEDIA_TYPES)[number];
 
 export const SKILL_STEPS = ['recognize', 'understand', 'practice'] as const;
 export type SkillStep = (typeof SKILL_STEPS)[number];
@@ -116,6 +129,21 @@ export const dictionaryUpsertSchema = z.object({
   mediaUrl: z.string().trim().max(500).optional(),
 });
 
+export const mediaUpsertSchema = z.object({
+  code: z.string().trim().min(2).max(80),
+  type: z.enum(MEDIA_TYPES),
+  title: z.string().trim().min(1).max(200),
+  url: z.string().trim().min(1),
+  thumbUrl: z.string().trim().optional(),
+  category: z.string().trim().max(80).optional(),
+  tags: z.array(z.string().trim().max(40)).max(20).optional(),
+  alt: z.string().trim().max(500).optional(),
+  source: z.string().trim().max(200).optional(),
+  license: z.string().trim().max(120).optional(),
+  sortOrder: z.coerce.number().int().default(0),
+});
+export type MediaUpsertInput = z.infer<typeof mediaUpsertSchema>;
+
 export const badgeUpsertSchema = z.object({
   code: z.string().trim().min(2).max(60),
   name: z.string().trim().min(2).max(160),
@@ -146,6 +174,20 @@ export interface UserDTO {
   level?: LevelDTO | null;
   totalXp: number;
   currentStreak: number;
+}
+
+export interface MediaAssetDTO {
+  id: number;
+  code: string;
+  type: MediaType;
+  title: string;
+  url: string;
+  thumbUrl: string | null;
+  category: string | null;
+  tags: string[] | null;
+  alt: string | null;
+  source: string | null;
+  license: string | null;
 }
 
 export interface WorldDTO {

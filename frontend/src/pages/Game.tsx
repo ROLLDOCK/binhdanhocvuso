@@ -33,7 +33,7 @@ export default function Game() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { refreshUser } = useAuth();
-  const { toggleSpeak, speakingId } = useSpeech();
+  const { toggleSpeak, speak, speakingId } = useSpeech();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [idx, setIdx] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -44,12 +44,19 @@ export default function Game() {
   const [selected, setSelected] = useState<number | null>(null);
   const [seq, setSeq] = useState<number[]>([]); // keo_tha: thứ tự đã chọn (theo orig index)
   const [pairs, setPairs] = useState<Record<number, number>>({}); // ghep_cap: leftIndex -> origRightIndex
+  const [multi, setMulti] = useState<number[]>([]); // chon_nhieu: các đáp án đã chọn
 
   useEffect(() => {
     api.get(`/skills/${id}`).then((r) => setQuestions(r.data.data.questions)).finally(() => setLoading(false));
   }, [id]);
 
   const q = questions[idx];
+
+  // "Nghe & chọn": Ong Số tự đọc to tình huống khi mở câu (hợp người mắt kém).
+  useEffect(() => {
+    if (q?.type === 'nghe_chon') speak(q.prompt, 'prompt');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q?.id]);
 
   // Xáo trộn hiển thị (giữ orig index) — tính lại mỗi khi đổi câu
   const shuffledOrder = useMemo(
@@ -93,6 +100,7 @@ export default function Game() {
     setResult(null);
     setSeq([]);
     setPairs({});
+    setMulti([]);
   };
 
   return (
@@ -115,8 +123,8 @@ export default function Game() {
         )}
       </div>
 
-      {/* ----- Đúng/Sai & Đoán hình ----- */}
-      {(q.type === 'dung_sai' || q.type === 'doan_hinh' || q.type === 'kham_pha') && (
+      {/* ----- Đúng/Sai & Đoán hình & Nghe-chọn ----- */}
+      {(q.type === 'dung_sai' || q.type === 'doan_hinh' || q.type === 'kham_pha' || q.type === 'nghe_chon') && (
         <SingleChoice
           options={(q.options as string[]) ?? (q.type === 'kham_pha' ? ['Tôi đã làm rồi'] : ['Đúng', 'Sai'])}
           selected={selected}
@@ -127,6 +135,17 @@ export default function Game() {
             setSelected(i);
             post(q.type === 'kham_pha' ? true : i);
           }}
+        />
+      )}
+
+      {/* ----- Chọn nhiều đáp án ----- */}
+      {q.type === 'chon_nhieu' && (
+        <MultiChoice
+          options={q.options as string[]}
+          selected={multi}
+          result={result}
+          onToggle={(i) => setMulti((m) => (m.includes(i) ? m.filter((x) => x !== i) : [...m, i]))}
+          onSubmit={() => post([...multi].sort((a, b) => a - b))}
         />
       )}
 
@@ -208,6 +227,54 @@ function SingleChoice({
           </div>
         );
       })}
+    </div>
+  );
+}
+
+function MultiChoice({
+  options, selected, result, onToggle, onSubmit,
+}: {
+  options: string[]; selected: number[]; result: AnswerResult | null;
+  onToggle: (i: number) => void; onSubmit: () => void;
+}) {
+  const locked = !!result;
+  const correct = result && Array.isArray(result.correctAnswer) ? (result.correctAnswer as number[]) : null;
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-base font-semibold text-slate-500">Chọn tất cả đáp án đúng, rồi bấm Kiểm tra.</p>
+      {options.map((opt, i) => {
+        const picked = selected.includes(i);
+        const isCorrect = locked && correct?.includes(i);
+        const isWrongPick = locked && picked && !correct?.includes(i);
+        return (
+          <button
+            key={i}
+            type="button"
+            data-testid="opt"
+            disabled={locked}
+            onClick={() => onToggle(i)}
+            className={cn(
+              'flex items-center justify-between gap-3 rounded-2xl border-2 bg-white px-5 py-5 text-left text-xl font-semibold shadow-sm transition dark:bg-slate-800',
+              picked ? 'border-honey-500 ring-2 ring-honey-200' : 'border-honey-200 dark:border-slate-600',
+              isCorrect && 'border-green-500 bg-green-50 dark:bg-green-900/30',
+              isWrongPick && 'border-red-500 bg-red-50 dark:bg-red-900/30',
+            )}
+          >
+            <span>{opt}</span>
+            <span className={cn(
+              'flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2',
+              picked ? 'border-honey-500 bg-honey-500 text-white' : 'border-slate-300',
+              isCorrect && 'border-green-600 bg-green-600',
+            )}>
+              {(picked || isCorrect) && <Check className="h-5 w-5" />}
+              {isWrongPick && <X className="h-5 w-5 text-red-600" />}
+            </span>
+          </button>
+        );
+      })}
+      {!locked && (
+        <Button size="lg" disabled={!selected.length} onClick={onSubmit}>Kiểm tra</Button>
+      )}
     </div>
   );
 }

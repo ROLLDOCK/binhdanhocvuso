@@ -71,6 +71,7 @@ const TABS = [
   ['skills', 'Kỹ năng'],
   ['badges', 'Huy hiệu'],
   ['dictionary', 'Từ điển'],
+  ['media', 'Thư viện'],
   ['users', 'Người dùng'],
 ] as const;
 type Tab = (typeof TABS)[number][0];
@@ -88,6 +89,7 @@ function Dashboard({ api }: { api: AxiosInstance }) {
       {tab === 'skills' && <SkillsManager api={api} />}
       {tab === 'badges' && <BadgesManager api={api} />}
       {tab === 'dictionary' && <DictionaryManager api={api} />}
+      {tab === 'media' && <MediaManager api={api} />}
       {tab === 'users' && <UsersList api={api} />}
     </div>
   );
@@ -355,6 +357,62 @@ function DictionaryManager({ api }: { api: AxiosInstance }) {
             <button onClick={async () => { if (confirm('Xóa?')) { await api.delete(`/admin/dictionary/${d.id}`); load(); } }} className="text-red-500">✕</button>
           </div>
         ))}
+      </div>
+    </div>
+  );
+}
+
+function MediaManager({ api }: { api: AxiosInstance }) {
+  const [items, setItems] = useState<any[]>([]);
+  const [form, setForm] = useState({ code: '', type: 'image', title: '', url: '', category: 'an_toan', tags: '' });
+  const [msg, setMsg] = useState('');
+  const load = () => api.get('/admin/media').then((r) => setItems(r.data.data));
+  useEffect(() => { load(); }, [api]);
+  const create = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMsg('');
+    try {
+      await api.post('/admin/media', {
+        ...form,
+        tags: form.tags ? form.tags.split(',').map((t) => t.trim()).filter(Boolean) : undefined,
+      });
+      setForm({ code: '', type: 'image', title: '', url: '', category: 'an_toan', tags: '' });
+      load();
+    } catch (err: any) {
+      setMsg(err?.response?.data?.message ?? 'Lỗi tạo media');
+    }
+  };
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <form onSubmit={create} className="rounded-2xl border border-honey-100 bg-white p-3">
+        <p className="mb-2 font-bold">+ Thêm media</p>
+        <div className="grid grid-cols-2 gap-2">
+          <input className={inputCls} placeholder="Mã (vd: ic_phone)" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} required />
+          <select className={inputCls} value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
+            {['image', 'icon', 'video', 'audio'].map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
+          <input className={`${inputCls} col-span-2`} placeholder="Tiêu đề" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
+          <input className={`${inputCls} col-span-2`} placeholder="URL (https://... hoặc data:image/...)" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} required />
+          <select className={inputCls} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+            {['an_toan', 'ngan_hang', 'thanh_toan', 'cong_nghe', 'cong_dan_so', 'dich_vu_cong', 'ai', 'dak_lak', 'thuong_hieu'].map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+          <input className={inputCls} placeholder="Thẻ (cách nhau dấu ,)" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} />
+        </div>
+        {msg && <p className="mt-1 text-sm text-red-600">{msg}</p>}
+        <p className="mt-1 text-xs text-slate-400">Nguồn mở: OpenMoji, unDraw, Pexels (ghi nguồn). Video nên host ngoài (YouTube/CDN), không nhúng nặng.</p>
+        <button className={`${btn} mt-2 w-full bg-honey-500 text-white`}>Thêm</button>
+      </form>
+      <div className="max-h-[60vh] overflow-y-auto rounded-2xl border border-honey-100 bg-white p-3">
+        <p className="mb-2 font-bold">Media ({items.length})</p>
+        <div className="grid grid-cols-3 gap-2">
+          {items.map((m) => (
+            <div key={m.id} className="flex flex-col items-center gap-1 rounded-xl border border-honey-100 p-2 text-center">
+              <img src={m.thumbUrl ?? m.url} alt={m.title} className="h-14 w-14 rounded-lg object-contain" />
+              <span className="line-clamp-2 text-xs font-medium">{m.title}</span>
+              <button onClick={async () => { if (confirm('Xóa?')) { await api.delete(`/admin/media/${m.id}`); load(); } }} className="text-xs text-red-500">✕ Xóa</button>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

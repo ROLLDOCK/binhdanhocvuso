@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MessageCircleHeart, ShieldAlert, Trophy, Award, ArrowRight } from 'lucide-react';
+import { MessageCircleHeart, ShieldAlert, Trophy, Award, ArrowRight, Library as LibraryIcon } from 'lucide-react';
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { OngSo } from '@/components/OngSo';
@@ -76,6 +76,7 @@ export default function Home() {
         <QuickAction to="/kiem-tra-lua-dao" icon={<ShieldAlert className="h-8 w-8" />} label="Kiểm tra lừa đảo" color="bg-red-500" />
         <QuickAction to="/leaderboard" icon={<Trophy className="h-8 w-8" />} label="Bảng xếp hạng" color="bg-amber-500" />
         <QuickAction to="/badges" icon={<Award className="h-8 w-8" />} label="Huy hiệu của tôi" color="bg-purple-500" />
+        <QuickAction to="/thu-vien" icon={<LibraryIcon className="h-8 w-8" />} label="Thư viện" color="bg-emerald-500" />
       </div>
     </div>
   );

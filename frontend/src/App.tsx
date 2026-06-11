@@ -16,6 +16,7 @@ const AntiScam = lazy(() => import('./pages/AntiScam'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Badges = lazy(() => import('./pages/Badges'));
 const Leaderboard = lazy(() => import('./pages/Leaderboard'));
+const Library = lazy(() => import('./pages/Library'));
 const AdminApp = lazy(() => import('./pages/admin/AdminApp'));
 
 function Protected({ children }: { children: ReactNode }) {
@@ -49,6 +50,7 @@ export default function App() {
           <Route path="/profile" element={<Profile />} />
           <Route path="/badges" element={<Badges />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
+          <Route path="/thu-vien" element={<Library />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

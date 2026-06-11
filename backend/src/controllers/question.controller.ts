@@ -38,10 +38,17 @@ function checkAnswer(type: string, answer: unknown, value: unknown): boolean {
   switch (type) {
     case 'dung_sai':
     case 'doan_hinh':
+    case 'nghe_chon': // Ong Số đọc to rồi chọn 1 đáp án — chấm như trắc nghiệm
       return Number(answer) === Number(value);
     case 'keo_tha':
     case 'ghep_cap':
       return JSON.stringify(answer) === JSON.stringify(value);
+    case 'chon_nhieu': {
+      // Chọn nhiều đáp án đúng: so sánh không phụ thuộc thứ tự.
+      const a = Array.isArray(answer) ? [...answer].map(Number).sort((x, y) => x - y) : [];
+      const v = Array.isArray(value) ? [...value].map(Number).sort((x, y) => x - y) : [];
+      return a.length === v.length && a.every((x, i) => x === v[i]);
+    }
     case 'kham_pha':
       return true; // khám phá ngoài đời — coi như hoàn thành khi xác nhận
     default:

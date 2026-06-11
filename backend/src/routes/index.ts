@@ -14,6 +14,7 @@ import {
   questionUpsertSchema,
   badgeUpsertSchema,
   dictionaryUpsertSchema,
+  mediaUpsertSchema,
 } from '@shared/schema';
 
 import prisma from '../lib/prisma.js';
@@ -31,6 +32,7 @@ import * as badge from '../controllers/badge.controller.js';
 import * as statsCtrl from '../controllers/stats.controller.js';
 import * as ai from '../controllers/ai.controller.js';
 import * as admin from '../controllers/admin.controller.js';
+import * as media from '../controllers/media.controller.js';
 
 const r = Router();
 
@@ -90,6 +92,10 @@ r.post('/skills/:id/practice', authenticateToken, uploadMemory.single('image'), 
 // ---- Game ----
 r.post('/questions/:id/answer', authenticateToken, validateBody(answerSchema), asyncHandler(question.answerQuestion));
 
+// ---- Thư viện media (công khai) ----
+r.get('/media', asyncHandler(media.listMedia));
+r.get('/media/categories', asyncHandler(media.mediaCategories));
+
 // ---- Badges / Stats / Leaderboard ----
 r.get('/badges', asyncHandler(badge.listBadges));
 r.get('/stats', asyncHandler(statsCtrl.stats));
@@ -126,6 +132,10 @@ a.get('/dictionary', asyncHandler(admin.listDictionary));
 a.post('/dictionary', validateBody(dictionaryUpsertSchema), asyncHandler(admin.createDictionary));
 a.put('/dictionary/:id', validateBody(dictionaryUpsertSchema), asyncHandler(admin.updateDictionary));
 a.delete('/dictionary/:id', asyncHandler(admin.deleteDictionary));
+a.get('/media', asyncHandler(media.listMedia));
+a.post('/media', validateBody(mediaUpsertSchema), asyncHandler(media.createMedia));
+a.put('/media/:id', validateBody(mediaUpsertSchema), asyncHandler(media.updateMedia));
+a.delete('/media/:id', asyncHandler(media.deleteMedia));
 r.use('/admin', a);
 
 export default r;

@@ -89,7 +89,7 @@ model Lesson {
   step      String // recognize | understand | practice
   title     String
   content   String  @db.Text
-  mediaUrl  String?
+  mediaUrl  String? @db.Text
   sortOrder Int     @default(0)
 
   @@index([skillId])
@@ -103,7 +103,7 @@ model Question {
   prompt   String  @db.Text
   options  Json?
   answer   Json
-  mediaUrl String?
+  mediaUrl String? @db.Text
   xp       Int     @default(10)
 
   @@index([skillId])
@@ -180,7 +180,7 @@ model DictionaryEntry {
   term        String
   description String               @db.Text
   example     String?              @db.Text
-  mediaUrl    String?
+  mediaUrl    String?              @db.Text
   embedding   DictionaryEmbedding?
 }
 
@@ -189,6 +189,26 @@ model DictionaryEmbedding {
   entryId Int             @unique
   entry   DictionaryEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
   vector  Json // number[]
+}
+
+/// Thư viện đa phương tiện: ảnh, icon, video, audio — gắn vào bài học/câu hỏi/từ điển.
+model MediaAsset {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique
+  type      String // image | icon | video | audio
+  title     String
+  url       String   @db.Text
+  thumbUrl  String?  @db.Text
+  category  String? // vd: an_toan, ngan_hang, dak_lak, icon_ui...
+  tags      Json? // string[]
+  alt       String?  @db.Text
+  source    String? // nguồn (OpenMoji, Pexels, tự tạo...)
+  license   String? // CC-BY, free, tự tạo...
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([type])
+  @@index([category])
 }
 
 model AiLog {

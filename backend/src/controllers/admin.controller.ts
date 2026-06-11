@@ -2,20 +2,21 @@ import type { Request, Response } from 'express';
 import prisma from '../lib/prisma.js';
 
 export async function overview(_req: Request, res: Response) {
-  const [users, skills, lessons, questions, badges, dictionary, aiCalls, topUsers] = await Promise.all([
+  const [users, skills, lessons, questions, badges, dictionary, media, aiCalls, topUsers] = await Promise.all([
     prisma.user.count(),
     prisma.skill.count(),
     prisma.lesson.count(),
     prisma.question.count(),
     prisma.badge.count(),
     prisma.dictionaryEntry.count(),
+    prisma.mediaAsset.count(),
     prisma.aiLog.count(),
     prisma.user.findMany({ orderBy: { totalXp: 'desc' }, take: 5, include: { commune: true } }),
   ]);
   res.json({
     success: true,
     data: {
-      counts: { users, skills, lessons, questions, badges, dictionary, aiCalls },
+      counts: { users, skills, lessons, questions, badges, dictionary, media, aiCalls },
       topUsers: topUsers.map((u) => ({ id: u.id, fullName: u.fullName, totalXp: u.totalXp, commune: u.commune?.name })),
     },
   });

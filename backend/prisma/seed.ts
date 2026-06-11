@@ -65,6 +65,45 @@ type QDef = { type: string; prompt: string; options?: unknown; answer: unknown; 
 const QR_SVG =
   "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 90'><rect width='90' height='90' fill='white'/><g fill='black'><rect x='5' y='5' width='25' height='25'/><rect x='60' y='5' width='25' height='25'/><rect x='5' y='60' width='25' height='25'/></g><g fill='white'><rect x='10' y='10' width='15' height='15'/><rect x='65' y='10' width='15' height='15'/><rect x='10' y='65' width='15' height='15'/></g><g fill='black'><rect x='13' y='13' width='9' height='9'/><rect x='68' y='13' width='9' height='9'/><rect x='13' y='68' width='9' height='9'/><rect x='40' y='8' width='6' height='6'/><rect x='50' y='18' width='6' height='6'/><rect x='40' y='40' width='6' height='6'/><rect x='52' y='44' width='6' height='6'/><rect x='66' y='52' width='6' height='6'/><rect x='44' y='62' width='6' height='6'/><rect x='72' y='72' width='6' height='6'/><rect x='56' y='72' width='6' height='6'/></g></svg>";
 const QR_IMG = 'data:image/svg+xml;base64,' + Buffer.from(QR_SVG).toString('base64');
+
+// Icon tile dạng SVG data-URI (offline, tự tạo — không vướng bản quyền/mạng).
+const svgIcon = (emoji: string, bg = '#FEF3C7') =>
+  'data:image/svg+xml;base64,' +
+  Buffer.from(
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><rect width='120' height='120' rx='24' fill='${bg}'/><text x='60' y='84' font-size='62' text-anchor='middle'>${emoji}</text></svg>`,
+  ).toString('base64');
+
+// Bộ media khởi tạo cho "Thư viện": icon offline tự tạo (an toàn pháp lý).
+// Admin có thể thêm ảnh/video thật từ nguồn mở (Pexels, OpenMoji, unDraw...).
+type MediaDef = {
+  code: string;
+  type: 'image' | 'icon' | 'video' | 'audio';
+  title: string;
+  url: string;
+  category: string;
+  tags: string[];
+  alt?: string;
+  source?: string;
+  license?: string;
+};
+const MEDIA: MediaDef[] = [
+  { code: 'ic_qr', type: 'icon', title: 'Mã QR', url: QR_IMG, category: 'thanh_toan', tags: ['qr', 'thanh toán'], source: 'Tự tạo', license: 'Tự tạo' },
+  { code: 'ic_shield', type: 'icon', title: 'Lá chắn an toàn', url: svgIcon('🛡️', '#DCFCE7'), category: 'an_toan', tags: ['an toàn', 'bảo vệ'], source: 'Tự tạo', license: 'Tự tạo' },
+  { code: 'ic_warning', type: 'icon', title: 'Cảnh báo lừa đảo', url: svgIcon('🚨', '#FEE2E2'), category: 'an_toan', tags: ['lừa đảo', 'cảnh báo'], source: 'Tự tạo', license: 'Tự tạo' },
+  { code: 'ic_otp', type: 'icon', title: 'Mã OTP', url: svgIcon('🔐', '#FEF9C3'), category: 'an_toan', tags: ['otp', 'mật khẩu'], source: 'Tự tạo', license: 'Tự tạo' },
+  { code: 'ic_phone', type: 'icon', title: 'Điện thoại thông minh', url: svgIcon('📱', '#E0F2FE'), category: 'cong_nghe', tags: ['điện thoại'], source: 'Tự tạo', license: 'Tự tạo' },
+  { code: 'ic_wifi', type: 'icon', title: 'Wifi', url: svgIcon('📶', '#E0F2FE'), category: 'cong_nghe', tags: ['wifi', 'mạng'], source: 'Tự tạo', license: 'Tự tạo' },
+  { code: 'ic_atm', type: 'icon', title: 'Máy ATM', url: svgIcon('🏧', '#FCE7F3'), category: 'ngan_hang', tags: ['atm', 'rút tiền'], source: 'Tự tạo', license: 'Tự tạo' },
+  { code: 'ic_card', type: 'icon', title: 'Thẻ ngân hàng', url: svgIcon('💳', '#FCE7F3'), category: 'ngan_hang', tags: ['thẻ', 'ngân hàng'], source: 'Tự tạo', license: 'Tự tạo' },
+  { code: 'ic_bank', type: 'icon', title: 'Ngân hàng', url: svgIcon('🏦', '#FCE7F3'), category: 'ngan_hang', tags: ['ngân hàng'], source: 'Tự tạo', license: 'Tự tạo' },
+  { code: 'ic_vneid', type: 'icon', title: 'Định danh điện tử VNeID', url: svgIcon('🪪', '#E0E7FF'), category: 'cong_dan_so', tags: ['vneid', 'căn cước'], source: 'Tự tạo', license: 'Tự tạo' },
+  { code: 'ic_hospital', type: 'icon', title: 'Bệnh viện', url: svgIcon('🏥', '#DBEAFE'), category: 'dich_vu_cong', tags: ['bệnh viện', 'y tế'], source: 'Tự tạo', license: 'Tự tạo' },
+  { code: 'ic_gov', type: 'icon', title: 'Dịch vụ công', url: svgIcon('🏛️', '#E0E7FF'), category: 'cong_dan_so', tags: ['dịch vụ công'], source: 'Tự tạo', license: 'Tự tạo' },
+  { code: 'ic_ai', type: 'icon', title: 'Trợ lý AI', url: svgIcon('🤖', '#EDE9FE'), category: 'ai', tags: ['ai', 'trợ lý'], source: 'Tự tạo', license: 'Tự tạo' },
+  { code: 'ic_bee', type: 'icon', title: 'Ong Số', url: svgIcon('🐝', '#FEF3C7'), category: 'thuong_hieu', tags: ['mascot', 'ong số'], source: 'Tự tạo', license: 'Tự tạo' },
+  { code: 'ic_coffee_dl', type: 'icon', title: 'Cà phê Đắk Lắk', url: svgIcon('☕', '#Fef3c7'), category: 'dak_lak', tags: ['đắk lắk', 'cà phê'], source: 'Tự tạo', license: 'Tự tạo' },
+  { code: 'ic_call', type: 'icon', title: 'Gọi khẩn cấp', url: svgIcon('📞', '#FEE2E2'), category: 'an_toan', tags: ['gọi', 'khẩn cấp', '113'], source: 'Tự tạo', license: 'Tự tạo' },
+];
 type LDef = { step: 'recognize' | 'understand' | 'practice'; title: string; content: string };
 interface SkillDef {
   code: string;
@@ -137,6 +176,8 @@ const FEATURED: Record<string, { lessons: LDef[]; questions: QDef[] }> = {
       { type: 'dung_sai', prompt: 'Công an thật sẽ gọi điện yêu cầu bạn chuyển tiền để "chứng minh trong sạch".', options: ['Đúng', 'Sai'], answer: 1, xp: 10 },
       { type: 'doan_hinh', prompt: 'Nhận được tin nhắn "bạn trúng thưởng, bấm link nhận quà", bạn nên?', options: ['Bỏ qua, không bấm link', 'Bấm link ngay', 'Cung cấp số tài khoản', 'Gửi OTP để nhận thưởng'], answer: 0, xp: 10 },
       { type: 'dung_sai', prompt: 'Khi nghi ngờ, nên bình tĩnh hỏi người thân hoặc gọi tổng đài chính thức.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'chon_nhieu', prompt: 'Đâu là những DẤU HIỆU của lừa đảo? (chọn tất cả đáp án đúng)', options: ['Hối thúc chuyển tiền gấp', 'Yêu cầu đọc mã OTP', 'Người thân hẹn cà phê cuối tuần', 'Dọa bạn liên quan vụ án, nợ cước'], answer: [0, 1, 3], mediaUrl: svgIcon('🚨', '#FEE2E2'), xp: 15 },
+      { type: 'nghe_chon', prompt: 'Có người gọi điện tự xưng là công an, yêu cầu bạn chuyển tiền để "chứng minh trong sạch". Bạn nên làm gì?', options: ['Cúp máy, gọi lại tổng đài chính thức hoặc hỏi người thân', 'Chuyển tiền ngay cho yên chuyện', 'Đọc mã OTP để họ kiểm tra'], answer: 0, xp: 12 },
     ],
   },
   ai_chat: {
@@ -246,11 +287,42 @@ function defaultLessons(s: SkillDef, worldName: string): LDef[] {
   ];
 }
 
+// Câu hỏi theo CHỦ ĐỀ cho kỹ năng chưa biên tập tay — đa dạng hơn (trắc nghiệm + đúng/sai, hướng an toàn).
+const CATEGORY_Q: Record<string, QDef[]> = {
+  thanh_toan: [
+    { type: 'doan_hinh', prompt: 'Khi thanh toán bằng điện thoại, bạn nên làm gì?', options: ['Kiểm tra đúng số tiền và người nhận rồi mới xác nhận', 'Đưa điện thoại cho người lạ làm hộ', 'Bấm xác nhận thật nhanh, không cần xem', 'Dán mật khẩu lên mặt sau điện thoại'], answer: 0, xp: 10 },
+    { type: 'dung_sai', prompt: 'Nên đọc mã OTP ngân hàng cho người gọi điện hỏi.', options: ['Đúng', 'Sai'], answer: 1, xp: 10 },
+  ],
+  an_toan: [
+    { type: 'doan_hinh', prompt: 'Nhận tin nhắn lạ báo trúng thưởng kèm đường link, bạn nên?', options: ['Bỏ qua, không bấm vào link', 'Bấm link ngay để nhận quà', 'Gửi số CCCD để xác minh', 'Chuyển trước một khoản phí'], answer: 0, xp: 10 },
+    { type: 'dung_sai', prompt: 'Người tự xưng công an gọi điện yêu cầu chuyển tiền "để chứng minh trong sạch" là dấu hiệu lừa đảo.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+  ],
+  cong_dan_so: [
+    { type: 'doan_hinh', prompt: 'Dịch vụ công trực tuyến giúp bạn điều gì?', options: ['Làm thủ tục mà không phải đến tận nơi', 'Bắt buộc phải có máy in ở nhà', 'Chỉ làm được sau 22 giờ', 'Phải trả phí cho người lạ qua mạng'], answer: 0, xp: 10 },
+    { type: 'dung_sai', prompt: 'Nên cho người lạ mượn tài khoản định danh VNeID của mình.', options: ['Đúng', 'Sai'], answer: 1, xp: 10 },
+  ],
+  cong_nghe: [
+    { type: 'doan_hinh', prompt: 'Để an toàn, nên tải ứng dụng từ đâu?', options: ['Kho ứng dụng chính thức (CH Play / App Store)', 'Đường link lạ gửi qua tin nhắn', 'Trang web không rõ nguồn gốc', 'File người lạ gửi qua Zalo'], answer: 0, xp: 10 },
+    { type: 'dung_sai', prompt: 'Nên dùng Wifi công cộng để thực hiện giao dịch ngân hàng quan trọng.', options: ['Đúng', 'Sai'], answer: 1, xp: 10 },
+  ],
+  ai: [
+    { type: 'doan_hinh', prompt: 'Khi dùng trợ lý AI, bạn KHÔNG nên làm gì?', options: ['Cung cấp mật khẩu, mã OTP, số thẻ ngân hàng', 'Nhờ giải thích một thủ tục', 'Hỏi cách nấu ăn', 'Nhờ soạn giúp tin nhắn'], answer: 0, xp: 10 },
+    { type: 'dung_sai', prompt: 'Có thể nhờ AI giải thích một thủ tục bằng tiếng Việt dễ hiểu.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+  ],
+};
+
 function defaultQuestions(s: SkillDef): QDef[] {
-  return [
-    { type: 'dung_sai', prompt: `${s.name} là một kỹ năng số hữu ích cho cuộc sống hằng ngày.`, options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
-    { type: 'dung_sai', prompt: `Khi dùng "${s.name}", bạn nên chia sẻ mật khẩu và mã OTP cho người lạ.`, options: ['Đúng', 'Sai'], answer: 1, xp: 10 },
+  const general: QDef = {
+    type: 'dung_sai',
+    prompt: `${s.name} là một kỹ năng số hữu ích cho cuộc sống hằng ngày.`,
+    options: ['Đúng', 'Sai'],
+    answer: 0,
+    xp: 10,
+  };
+  const byCat = CATEGORY_Q[s.category] ?? [
+    { type: 'dung_sai', prompt: `Khi dùng "${s.name}", không nên chia sẻ mật khẩu hay mã OTP cho người lạ.`, options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
   ];
+  return [general, ...byCat];
 }
 
 async function main() {
@@ -334,6 +406,27 @@ async function main() {
     }
   }
 
+  // Thư viện media (idempotent theo code)
+  for (let i = 0; i < MEDIA.length; i++) {
+    const m = MEDIA[i];
+    const payload = {
+      type: m.type,
+      title: m.title,
+      url: m.url,
+      category: m.category,
+      tags: m.tags as any,
+      alt: m.alt ?? m.title,
+      source: m.source ?? null,
+      license: m.license ?? null,
+      sortOrder: i,
+    };
+    await prisma.mediaAsset.upsert({
+      where: { code: m.code },
+      create: { code: m.code, ...payload },
+      update: payload,
+    });
+  }
+
   // Badges
   for (const b of BADGES) {
     await prisma.badge.upsert({
@@ -352,6 +445,7 @@ async function main() {
     lessons: await prisma.lesson.count(),
     questions: await prisma.question.count(),
     badges: await prisma.badge.count(),
+    media: await prisma.mediaAsset.count(),
   };
   console.log('✅ Seed xong:', counts);
 }
