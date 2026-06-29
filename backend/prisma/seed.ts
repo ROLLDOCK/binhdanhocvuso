@@ -60,7 +60,7 @@ const DICTIONARY = [
 ];
 
 // ---------------- Kỹ năng ----------------
-type QDef = { type: string; prompt: string; options?: unknown; answer: unknown; xp?: number; mediaUrl?: string };
+type QDef = { type: string; prompt: string; options?: unknown; answer: unknown; xp?: number; mediaUrl?: string; explanation?: string };
 
 // Ảnh QR (SVG data-URI, không cần mạng) cho câu "đoán hình"
 const QR_SVG =
@@ -836,6 +836,47 @@ const NEW_CONTENT: Record<string, { lessons: LDef[]; questions: QDef[] }> = {
   },
 };
 
+// "Mẹo nhanh" (A3): 2-3 ý cốt lõi mỗi kỹ năng, hiện thành thẻ ở đầu trang kỹ năng.
+const TIPS: Record<string, string[]> = {
+  qr: ['Quét xong phải kiểm tra ĐÚNG tên người nhận và số tiền', 'Không quét mã QR lạ dán đè', 'Không ai bắt quét mã để "nhận thưởng"'],
+  otp: ['OTP là mã bí mật — KHÔNG đọc cho bất kỳ ai', 'Ngân hàng/công an không bao giờ hỏi OTP', 'OTP chỉ dùng 1 lần, hết hạn sau ít phút'],
+  atm: ['Luôn che tay khi nhập mã PIN', 'Lấy lại thẻ và tiền trước khi rời máy', 'Không nhờ người lạ thao tác hộ ở ATM'],
+  vneid: ['VNeID mức 2 thay được căn cước khi làm thủ tục', 'Không cho người lạ mượn tài khoản VNeID', 'Giữ bí mật mật khẩu ứng dụng'],
+  lua_dao: ['Bình tĩnh, không vội làm theo lời hối thúc', 'Công an/ngân hàng KHÔNG yêu cầu chuyển tiền qua điện thoại', 'Nghi ngờ thì gọi người thân hoặc tổng đài chính thức'],
+  ai_chat: ['Hỏi AI cụ thể, rõ ràng', 'KHÔNG cung cấp mật khẩu, OTP, số thẻ cho AI', 'Kiểm chứng lại thông tin quan trọng'],
+  smartphone: ['Chạm 1 lần để mở, vuốt để cuộn', 'Nút nguồn bật/tắt màn hình', 'Nút Home đưa về màn hình chính'],
+  wifi: ['Cài đặt → Wifi → chọn mạng → nhập mật khẩu', 'Dùng Wifi không tốn 4G', 'Cẩn thận giao dịch ngân hàng trên Wifi công cộng'],
+  mat_khau_manh: ['Dài, có chữ hoa, thường, số, ký tự đặc biệt', 'Không dùng ngày sinh hay 123456', 'Mỗi tài khoản quan trọng một mật khẩu riêng'],
+  '2fa': ['Bật 2 lớp cho ngân hàng, Facebook, Zalo', 'Lớp 2 thường là mã OTP về điện thoại', 'KHÔNG đọc mã lớp 2 cho người khác'],
+  link_gia: ['Xem địa chỉ web có đúng chính tả không', 'Tin "tài khoản bị khoá, bấm ngay" thường là lừa', 'Không nhập mật khẩu/OTP vào trang lạ'],
+  ma_doc: ['Chỉ tải app từ CH Play / App Store', 'Không cài file lạ gửi qua tin nhắn', 'Không cấp quyền tuỳ tiện cho ứng dụng'],
+  vi_dien_tu: ['Đặt mật khẩu/vân tay để mở ví', 'Kiểm tra số tiền và người nhận trước khi xác nhận', 'Không đưa điện thoại/mật khẩu ví cho người lạ'],
+  mua_online: ['Chọn shop uy tín, nhiều đánh giá tốt', 'Ưu tiên thanh toán khi nhận hàng (COD)', 'Kiểm tra hàng khi nhận rồi mới trả tiền'],
+  mobile_banking: ['Đăng nhập bằng mật khẩu/vân tay, không cho ai mượn', 'Xác nhận bằng OTP — giữ bí mật', 'Chỉ cập nhật app qua kho chính thức'],
+  chuyen_khoan: ['Luôn kiểm tra ĐÚNG TÊN người nhận', 'Kiểm tra số tài khoản kỹ trước khi chuyển', 'Không chuyển theo lời hối thúc của người lạ'],
+  khoa_the: ['Mất thẻ: khoá ngay qua app hoặc tổng đài', 'Biết trước số tổng đài ngân hàng', 'Không đăng số thẻ lên mạng'],
+  bao_ve_ttcn: ['Không cho người lạ CCCD, OTP, mật khẩu', 'Cẩn thận khi điền thông tin trên mạng', 'Chỉ chia sẻ ở nơi chính thống'],
+  zalo_cb: ['Cảnh giác tin nhắn vay tiền bất ngờ', 'Không bấm link lạ trong Zalo', 'Gọi xác minh nếu người quen "nhắn mượn tiền"'],
+  facebook_cb: ['Bật xác thực 2 lớp, mật khẩu mạnh', 'Đăng bài ở mức "Bạn bè"', 'Cảnh giác tài khoản giả mạo người quen'],
+  mxh_an_toan: ['Không công khai CCCD, số tài khoản, lịch trình', 'Cảnh giác "đầu tư lãi cao chắc chắn"', 'Không tin người lạ tuỳ tiện'],
+  tin_gia: ['Kiểm chứng ở nguồn chính thống trước khi tin', 'Cảnh giác tin giật gân, hối thúc chia sẻ', 'Video/giọng nói có thể là deepfake — gọi xác minh'],
+  lua_dao_mua_hang: ['Ưu tiên thanh toán khi nhận hàng (COD)', 'Không chuyển cọc cho shop lạ', 'Cảnh giác giá rẻ bất thường, shop không đánh giá'],
+};
+
+// Kịch bản tình huống (A1) — câu hỏi dạng "đoán hình" với tình huống đời thực + giải thích (A2).
+const SCENARIOS: Record<string, QDef[]> = {
+  otp: [{ type: 'doan_hinh', prompt: '📞 Người gọi xưng là nhân viên ngân hàng, nói tài khoản của bác gặp sự cố và xin bác đọc mã OTP vừa nhận để "khoá lại giúp". Bác nên?', options: ['Từ chối, cúp máy — ngân hàng không bao giờ hỏi OTP', 'Đọc mã OTP để họ giúp', 'Nhắn mã OTP qua tin nhắn', 'Gọi lại rồi mới đọc'], answer: 0, xp: 15, explanation: 'OTP là mã bí mật dùng một lần. Ngân hàng và công an KHÔNG bao giờ hỏi OTP — ai hỏi đều là lừa đảo.' }],
+  lua_dao: [{ type: 'doan_hinh', prompt: '📞 Người tự xưng công an gọi điện, nói bác liên quan một vụ án và yêu cầu chuyển tiền vào "tài khoản tạm giữ" để chứng minh trong sạch. Bác nên?', options: ['Cúp máy, không chuyển; gọi người thân/công an khu vực để hỏi', 'Chuyển tiền ngay cho an toàn', 'Đọc số tài khoản, mật khẩu cho họ', 'Làm theo mọi yêu cầu vì sợ'], answer: 0, xp: 15, explanation: 'Công an làm việc trực tiếp, không yêu cầu chuyển tiền qua điện thoại. Đây là chiêu lừa phổ biến — hãy bình tĩnh xác minh.' }],
+  atm: [{ type: 'doan_hinh', prompt: '🏧 Đang rút tiền ở ATM, một người lạ đứng sát sau nói "để tôi bấm giúp cho nhanh". Bác nên?', options: ['Lịch sự từ chối, che tay nhập PIN, tự thao tác', 'Đưa thẻ và PIN nhờ họ làm', 'Đọc to mã PIN để họ bấm', 'Rời đi để họ rút giúp'], answer: 0, xp: 15, explanation: 'Không để người lạ thấy mã PIN hay cầm thẻ. Luôn tự thao tác và che tay khi nhập PIN.' }],
+  qr: [{ type: 'doan_hinh', prompt: '🛒 Ở quầy rau, bác quét mã QR để trả tiền. Trước khi bấm xác nhận, bác nên?', options: ['Kiểm tra đúng tên người nhận và số tiền trên màn hình', 'Bấm xác nhận thật nhanh', 'Đưa điện thoại cho người bán bấm', 'Nhập thêm mã OTP vào ô lạ'], answer: 0, xp: 15, explanation: 'Sau khi quét QR, luôn đối chiếu tên người nhận và số tiền đúng rồi mới xác nhận để tránh chuyển nhầm hoặc bị tráo mã.' }],
+  tin_gia: [{ type: 'doan_hinh', prompt: '📱 Bác nhận cuộc gọi video, hình và giọng giống hệt con bác, xin chuyển gấp 20 triệu vì "gặp tai nạn". Bác nên?', options: ['Cúp máy, gọi lại số con thường dùng để xác minh — cảnh giác deepfake', 'Chuyển tiền ngay vì là con mình', 'Làm theo, không hỏi gì', 'Đọc mã OTP ngân hàng cho con'], answer: 0, xp: 15, explanation: 'AI có thể giả hình và giọng người thân (deepfake). Luôn gọi lại số quen thuộc để xác minh trước khi chuyển tiền.' }],
+  lua_dao_mua_hang: [{ type: 'doan_hinh', prompt: '🛍️ Một shop lạ bán điện thoại rẻ bất ngờ, yêu cầu chuyển khoản 100% trước mới giao. Bác nên?', options: ['Không mua hoặc chỉ chọn thanh toán khi nhận hàng (COD)', 'Chuyển hết tiền ngay kẻo hết hàng', 'Cho số thẻ và mã sau thẻ', 'Đặt cọc trước một nửa'], answer: 0, xp: 15, explanation: 'Giá rẻ bất thường kèm bắt chuyển khoản trước là dấu hiệu lừa đảo. Ưu tiên COD và shop uy tín có đánh giá.' }],
+  mxh_an_toan: [{ type: 'doan_hinh', prompt: '👥 Trên Facebook có người mời bác vào nhóm "đầu tư lãi 30% mỗi tháng, chắc chắn không lỗ". Bác nên?', options: ['Từ chối — đây là dấu hiệu lừa đảo đầu tư', 'Tham gia ngay kẻo lỡ', 'Vay tiền để đầu tư cho nhiều', 'Rủ người thân cùng góp vốn'], answer: 0, xp: 15, explanation: 'Không có đầu tư nào "lãi cao, chắc chắn không lỗ". Lời mời kiểu này gần như luôn là lừa đảo chiếm đoạt tiền.' }],
+  mobile_banking: [{ type: 'doan_hinh', prompt: '📱 Tin nhắn báo "Ứng dụng ngân hàng cần nâng cấp, bấm link này cập nhật ngay kẻo bị khoá". Bác nên?', options: ['Không bấm link; chỉ cập nhật qua CH Play/App Store', 'Bấm link và đăng nhập tài khoản', 'Nhập mã OTP vào trang đó', 'Gửi mật khẩu cho người gửi'], answer: 0, xp: 15, explanation: 'Link lạ hối thúc là chiêu lừa lấy tài khoản. Ứng dụng ngân hàng chỉ cập nhật qua kho ứng dụng chính thức.' }],
+  vneid: [{ type: 'doan_hinh', prompt: '🪪 Người lạ mượn điện thoại bác "để xem giúp VNeID" rồi định chụp màn hình thông tin. Bác nên?', options: ['Từ chối, không cho người lạ xem/chụp thông tin định danh', 'Đưa máy cho họ xem thoải mái', 'Đọc mật khẩu VNeID cho họ', 'Cho mượn tài khoản dùng thử'], answer: 0, xp: 15, explanation: 'Thông tin định danh là dữ liệu cá nhân quan trọng. Không cho người lạ xem, chụp hay mượn tài khoản VNeID.' }],
+  link_gia: [{ type: 'doan_hinh', prompt: '✉️ Tin nhắn báo "Bạn trúng thưởng xe máy! Bấm link để nhận, chỉ cần đóng phí 2 triệu". Bác nên?', options: ['Bỏ qua, không bấm link, không đóng phí — đây là lừa đảo', 'Bấm link và điền thông tin', 'Đóng phí để nhận thưởng', 'Gửi số CCCD để xác minh'], answer: 0, xp: 15, explanation: 'Trúng thưởng mà phải đóng phí trước là lừa đảo. Không bấm link lạ, không chuyển tiền, không cung cấp thông tin.' }],
+};
+
 const SKILLS: SkillDef[] = [
   // Cuộc sống hằng ngày
   { code: 'smartphone', name: 'Dùng điện thoại thông minh', world: 'cuoc_song', category: 'cong_nghe', difficulty: 1 },
@@ -1031,8 +1072,9 @@ async function main() {
         difficulty: s.difficulty,
         xpReward,
         sortOrder: order++,
+        tips: (TIPS[s.code] ?? null) as any,
       },
-      update: { name: s.name, worldId, category: s.category, difficulty: s.difficulty, xpReward },
+      update: { name: s.name, worldId, category: s.category, difficulty: s.difficulty, xpReward, tips: (TIPS[s.code] ?? null) as any },
     });
 
     // reset lessons/questions để seed idempotent
@@ -1048,6 +1090,7 @@ async function main() {
     const questions = [
       ...(featured?.questions ?? defaultQuestions(s)),
       ...(EXTRA_MORE[s.code] ?? []),
+      ...(SCENARIOS[s.code] ?? []),
     ];
     for (const q of questions) {
       await prisma.question.create({
@@ -1059,6 +1102,7 @@ async function main() {
           answer: q.answer as any,
           mediaUrl: q.mediaUrl ?? null,
           xp: q.xp ?? 10,
+          explanation: q.explanation ?? null,
         },
       });
     }

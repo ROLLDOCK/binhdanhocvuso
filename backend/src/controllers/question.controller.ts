@@ -30,7 +30,7 @@ export async function answerQuestion(req: AuthedRequest & { valid?: any }, res: 
 
   res.json({
     success: true,
-    data: { correct, correctAnswer: question.answer, xp },
+    data: { correct, correctAnswer: question.answer, xp, explanation: question.explanation },
   });
 }
 

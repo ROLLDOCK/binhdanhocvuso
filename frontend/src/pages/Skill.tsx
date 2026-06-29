@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Camera, CheckCircle2, Clock, ArrowRight, Home as HomeIcon, Gamepad2, BookOpen, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Camera, CheckCircle2, Clock, ArrowRight, Home as HomeIcon, Gamepad2, BookOpen, RotateCcw, Lightbulb } from 'lucide-react';
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { useSpeech } from '@/hooks/useSpeech';
@@ -18,6 +18,7 @@ interface SkillDetail {
   world: { name: string };
   lessons: Lesson[];
   questions: { id: number }[];
+  tips?: string[] | null;
   progress: { recognizeCompleted: boolean; understandCompleted: boolean; practiceCompleted: boolean; progressPercent: number } | null;
 }
 
@@ -100,6 +101,24 @@ export default function Skill() {
         </h1>
         <Progress value={p?.progressPercent ?? 0} className="mt-2" />
       </div>
+
+      {/* Mẹo nhanh */}
+      {Array.isArray(skill.tips) && skill.tips.length > 0 && (
+        <Card className="border-honey-200 bg-honey-50 dark:bg-slate-800">
+          <div className="mb-1 flex items-center gap-2">
+            <Lightbulb className="h-5 w-5 text-honey-600" />
+            <h2 className="text-lg font-bold">Mẹo nhanh</h2>
+          </div>
+          <ul className="ml-1 flex flex-col gap-1">
+            {skill.tips.map((t, i) => (
+              <li key={i} className="flex gap-2 text-base leading-relaxed">
+                <span className="text-honey-600">•</span>
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       {/* Bước 1: Nhận diện */}
       <StepCard label={STEP_LABEL.recognize} done={!!p?.recognizeCompleted}>

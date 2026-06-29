@@ -97,6 +97,7 @@ export async function getSkill(req: AuthedRequest, res: Response) {
       difficulty: skill.difficulty,
       xpReward: skill.xpReward,
       icon: skill.icon,
+      tips: skill.tips, // "Mẹo nhanh" (mảng chuỗi) hoặc null
       lessons: skill.lessons,
       // Không lộ đáp án ra client — chấm điểm ở server
       questions: skill.questions.map((q) => ({
@@ -107,6 +108,8 @@ export async function getSkill(req: AuthedRequest, res: Response) {
         mediaUrl: q.mediaUrl,
         xp: q.xp,
         answered: answeredSet.has(q.id), // đã trả lời đúng trước đó chưa
+        // Chỉ lộ giải thích cho câu đã trả lời đúng (chế độ ôn tập)
+        explanation: answeredSet.has(q.id) ? q.explanation : null,
       })),
       progress,
     },

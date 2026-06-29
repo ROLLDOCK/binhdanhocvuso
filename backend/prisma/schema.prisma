@@ -73,6 +73,7 @@ model Skill {
   xpReward    Int     @default(20)
   icon        String?
   sortOrder   Int     @default(0)
+  tips        Json? // "Mẹo nhanh": mảng chuỗi tóm tắt ý cốt lõi
 
   lessons      Lesson[]
   questions    Question[]
@@ -101,10 +102,11 @@ model Question {
   skill    Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
   type     String // doan_hinh | dung_sai | ghep_cap | keo_tha | kham_pha
   prompt   String  @db.Text
-  options  Json?
-  answer   Json
-  mediaUrl String? @db.Text
-  xp       Int     @default(10)
+  options     Json?
+  answer      Json
+  mediaUrl    String? @db.Text
+  xp          Int     @default(10)
+  explanation String? @db.Text // Giải thích "vì sao" hiện sau khi trả lời
 
   @@index([skillId])
 }

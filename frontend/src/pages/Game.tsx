@@ -18,8 +18,9 @@ interface Question {
   mediaUrl?: string | null;
   xp: number;
   answered?: boolean; // đã trả lời đúng trước đó (ôn tập)
+  explanation?: string | null; // giải thích (chỉ có khi ôn tập)
 }
-interface AnswerResult { correct: boolean; correctAnswer: unknown }
+interface AnswerResult { correct: boolean; correctAnswer: unknown; explanation?: string | null }
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -135,6 +136,11 @@ export default function Game() {
         {q.answered && (
           <p className="mt-2 text-base font-semibold text-green-600">✓ Bạn đã trả lời đúng câu này trước đó</p>
         )}
+        {q.answered && q.explanation && (
+          <p className="mt-2 rounded-xl bg-blue-50 px-3 py-2 text-base text-slate-700 dark:bg-slate-700/50 dark:text-slate-200">
+            💡 {q.explanation}
+          </p>
+        )}
         {q.mediaUrl && (
           <img src={q.mediaUrl} alt="Hình minh hoạ cho câu hỏi" className="mx-auto mt-4 h-40 w-40 rounded-2xl border border-slate-200 bg-white object-contain p-2" />
         )}
@@ -196,6 +202,11 @@ export default function Game() {
           <p className={cn('text-center text-xl font-bold', result.correct ? 'text-green-600' : 'text-amber-600')}>
             {result.correct ? '🎉 Chính xác!' : 'Chưa đúng — đáp án đúng đã được tô xanh ở trên.'}
           </p>
+          {result.explanation && (
+            <p className="rounded-xl bg-blue-50 px-3 py-2 text-base text-slate-700 dark:bg-slate-700/50 dark:text-slate-200">
+              💡 {result.explanation}
+            </p>
+          )}
           <Button size="xl" onClick={next}>{isLast ? 'Hoàn thành' : 'Câu tiếp theo →'}</Button>
         </div>
       )}
