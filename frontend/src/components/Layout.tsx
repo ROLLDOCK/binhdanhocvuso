@@ -21,22 +21,22 @@ export function Layout() {
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col bg-honey-50 dark:bg-slate-950">
       {/* Header */}
-      <header className="sticky top-0 z-40 flex items-center justify-between gap-2 bg-honey-600 px-4 py-3 text-white shadow-sm">
+      <header className="sticky top-0 z-40 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-2.5 dark:border-slate-700 dark:bg-slate-900">
         <Link to="/profile" className="flex items-center gap-2">
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/25 text-2xl">🐝</div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-honey-100 text-xl dark:bg-slate-700">🐝</div>
           <div className="leading-tight">
-            <p className="text-sm font-medium opacity-90">{user?.level?.name ?? 'Mầm số'}</p>
-            <p className="text-lg font-bold">{user?.totalXp ?? 0} điểm</p>
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{user?.level?.name ?? 'Mầm số'}</p>
+            <p className="text-base font-bold text-slate-800 dark:text-slate-100">{user?.totalXp ?? 0} điểm</p>
           </div>
         </Link>
         <div className="flex items-center gap-1">
-          <span className="flex items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-base font-bold">
-            <Flame className="h-5 w-5" /> {user?.currentStreak ?? 0}
+          <span className="flex items-center gap-1 rounded-full bg-honey-100 px-2.5 py-1 text-sm font-bold text-honey-700 dark:bg-slate-700 dark:text-honey-200">
+            <Flame className="h-4 w-4" /> {user?.currentStreak ?? 0}
           </span>
-          <Link to="/kiem-tra-lua-dao" aria-label="Kiểm tra lừa đảo" className="rounded-full p-2.5 hover:bg-white/20">
+          <Link to="/kiem-tra-lua-dao" aria-label="Kiểm tra lừa đảo" className="rounded-full p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
             <ShieldAlert className="h-6 w-6" />
           </Link>
-          <button onClick={toggle} aria-label="Đổi giao diện" className="rounded-full p-2.5 hover:bg-white/20">
+          <button onClick={toggle} aria-label="Đổi giao diện" className="rounded-full p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
             {dark ? <Sun className="h-6 w-6" /> : <Moon className="h-6 w-6" />}
           </button>
           <button
@@ -45,7 +45,7 @@ export function Layout() {
               navigate('/login');
             }}
             aria-label="Đăng xuất"
-            className="rounded-full p-2.5 hover:bg-white/20"
+            className="rounded-full p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             <LogOut className="h-6 w-6" />
           </button>

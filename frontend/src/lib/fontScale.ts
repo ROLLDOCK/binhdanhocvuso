@@ -1,8 +1,8 @@
 /** Điều chỉnh cỡ chữ nền (html font-size) cho người cần chữ to hơn. Lưu qua platform/storage. */
 import { storage } from '@/platform/storage';
 
-export const FONT_STEPS = [16, 18, 20, 22, 24] as const;
-export const DEFAULT_FONT = 18;
+export const FONT_STEPS = [15, 17, 19, 21, 24] as const;
+export const DEFAULT_FONT = 17;
 const KEY = 'fontScalePx';
 
 export function getFontPx(): number {

@@ -12,7 +12,7 @@ export function FontSizeControl() {
     applyFontPx(next);
     setPx(next);
   };
-  const label = px <= 16 ? 'Nhỏ' : px === 18 ? 'Vừa' : px === 20 ? 'Lớn' : px === 22 ? 'Rất lớn' : 'Cực lớn';
+  const label = px <= 15 ? 'Nhỏ' : px === 17 ? 'Vừa' : px === 19 ? 'Lớn' : px === 21 ? 'Rất lớn' : 'Cực lớn';
 
   return (
     <Card>

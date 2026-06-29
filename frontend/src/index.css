@@ -13,12 +13,12 @@
   --color-honey-700: #b45309;
   --color-brand-500: #2563eb;
   --color-brand-600: #1d4ed8;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-/* Nền tảng chữ lớn, thân thiện người cao tuổi */
+/* Chữ rõ, vừa phải; người cần to hơn dùng nút A+ trong Hồ sơ. */
 html {
-  font-size: 18px;
+  font-size: 17px;
 }
 
 body {
