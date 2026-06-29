@@ -175,7 +175,7 @@ export default function Game() {
       )}
 
       {result && (
-        <div className="mt-auto flex flex-col gap-3">
+        <div className="sticky bottom-20 z-20 mt-auto flex flex-col gap-2 rounded-3xl border border-honey-200 bg-honey-50/95 p-3 shadow-lg backdrop-blur dark:border-slate-700 dark:bg-slate-900/95">
           <p className={cn('text-center text-xl font-bold', result.correct ? 'text-green-600' : 'text-amber-600')}>
             {result.correct ? '🎉 Chính xác!' : 'Chưa đúng — đáp án đúng đã được tô xanh ở trên.'}
           </p>

@@ -15,6 +15,7 @@ const AskOngSo = lazy(() => import('./pages/AskOngSo'));
 const AntiScam = lazy(() => import('./pages/AntiScam'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Badges = lazy(() => import('./pages/Badges'));
+const Achievements = lazy(() => import('./pages/Achievements'));
 const Leaderboard = lazy(() => import('./pages/Leaderboard'));
 const Library = lazy(() => import('./pages/Library'));
 const AdminApp = lazy(() => import('./pages/admin/AdminApp'));
@@ -49,6 +50,7 @@ export default function App() {
           <Route path="/kiem-tra-lua-dao" element={<AntiScam />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/badges" element={<Badges />} />
+          <Route path="/cong-trang" element={<Achievements />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="/thu-vien" element={<Library />} />
         </Route>

@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Spinner } from '@/components/ui/spinner';
 import { FontSizeControl } from '@/components/FontSizeControl';
+import { SpeechRateControl, HighContrastToggle } from '@/components/AccessibilitySettings';
 
 export default function Profile() {
   const { user } = useAuth();
@@ -86,10 +87,14 @@ export default function Profile() {
 
       <div className="grid grid-cols-2 gap-3">
         <Link to="/badges" className="rounded-2xl bg-purple-500 p-4 text-center font-bold text-white">🏅 {progress.badges} huy hiệu</Link>
+        <Link to="/cong-trang" className="rounded-2xl bg-emerald-500 p-4 text-center font-bold text-white">🎖️ Công trạng</Link>
         <Link to="/leaderboard" className="rounded-2xl bg-amber-500 p-4 text-center font-bold text-white">🏆 Bảng xếp hạng</Link>
       </div>
 
+      <h2 className="mt-2 text-lg font-bold text-slate-600 dark:text-slate-300">Cài đặt hỗ trợ</h2>
       <FontSizeControl />
+      <SpeechRateControl />
+      <HighContrastToggle />
     </div>
   );
 }

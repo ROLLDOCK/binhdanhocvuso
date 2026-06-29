@@ -13,6 +13,7 @@ interface Commune {
 export default function Login() {
   const { login, user } = useAuth();
   const navigate = useNavigate();
+  const expired = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('expired') === '1';
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [communeId, setCommuneId] = useState<number | ''>('');
@@ -51,6 +52,11 @@ export default function Login() {
         <h1 className="text-3xl font-extrabold text-honey-700 dark:text-honey-400">Bình Dân Học Vụ Số</h1>
         <p className="mt-1 text-lg text-slate-500">Học kỹ năng số cùng Ong Số 🐝</p>
       </div>
+      {expired && (
+        <p className="rounded-2xl bg-amber-50 px-4 py-3 text-center text-lg font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+          Phiên đăng nhập đã hết hạn. Bạn vui lòng đăng nhập lại nhé.
+        </p>
+      )}
       <OngSo message="Xin chào! Cho Ong Số biết tên và số điện thoại để bắt đầu nhé." className="justify-center" />
 
       <form onSubmit={submit} className="flex flex-col gap-4">

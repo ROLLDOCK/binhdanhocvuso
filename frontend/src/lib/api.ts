@@ -59,7 +59,8 @@ api.interceptors.response.use(
         isRefreshing = false;
         onRefreshFailed(e);
         clearAuth();
-        if (!window.location.pathname.includes('/login')) navigateTo('/login', { replace: true });
+        // Báo cho trang Login biết là phiên hết hạn (để hiện thông báo thân thiện).
+        if (!window.location.pathname.includes('/login')) navigateTo('/login?expired=1', { replace: true });
         return Promise.reject(e);
       }
     }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ttsSupported, sttSupported, getViVoice } from '@/platform/speech';
+import { getSpeechRate } from '@/lib/speechRate';
 
 /** TTS (đọc to) + STT (nói để nhập) qua lớp platform/speech, tiếng Việt. */
 export function useSpeech() {
@@ -16,7 +17,7 @@ export function useSpeech() {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'vi-VN';
-      u.rate = 0.95;
+      u.rate = getSpeechRate(); // tốc độ người dùng đã chọn (mặc định hơi chậm cho dễ nghe)
       const viVoice = getViVoice();
       if (viVoice) u.voice = viVoice;
       u.onstart = () => setSpeakingId(id);

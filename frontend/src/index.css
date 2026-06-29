@@ -53,3 +53,43 @@ body {
   background: var(--color-honey-200);
   border-radius: 999px;
 }
+
+/* ===== Chế độ siêu tương phản (vàng trên nền đen) cho người mắt kém =====
+   Bật bằng class .hc trên <html> (lib/contrast.ts). Là tùy chọn hỗ trợ tiếp cận. */
+.hc body {
+  background: #000 !important;
+  color: #ffe600 !important;
+}
+.hc .bg-white,
+.hc .bg-honey-50,
+.hc .bg-honey-100,
+.hc .bg-amber-50,
+.hc .bg-green-50,
+.hc .bg-red-50,
+.hc [class*="dark:bg-slate-8"],
+.hc [class*="dark:bg-slate-7"] {
+  background: #000 !important;
+}
+.hc h1,
+.hc h2,
+.hc h3,
+.hc p,
+.hc span,
+.hc a,
+.hc label,
+.hc li,
+.hc button,
+.hc .text-white,
+.hc [class*="text-slate-"],
+.hc [class*="text-honey-"],
+.hc [class*="text-amber-"],
+.hc [class*="text-green-"],
+.hc [class*="text-red-"] {
+  color: #ffe600 !important;
+}
+.hc * {
+  border-color: #ffe600 !important;
+}
+.hc :focus-visible {
+  outline: 3px solid #ffe600;
+}

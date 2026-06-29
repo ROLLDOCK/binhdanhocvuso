@@ -12,6 +12,15 @@ import { Spinner } from '@/components/ui/spinner';
 interface Skill { id: number; name: string; icon?: string | null; xpReward: number }
 interface World { id: number; code: string; name: string; icon: string | null; skillCount?: number }
 
+/** Thời gian còn lại tới nửa đêm (lúc thử thách hôm nay được đổi mới). */
+function timeToMidnight(): { h: number; m: number } {
+  const now = new Date();
+  const mid = new Date(now);
+  mid.setHours(24, 0, 0, 0);
+  const diff = Math.max(0, mid.getTime() - now.getTime());
+  return { h: Math.floor(diff / 3_600_000), m: Math.floor((diff % 3_600_000) / 60_000) };
+}
+
 export default function Home() {
   const { user } = useAuth();
   const [recommend, setRecommend] = useState<Skill[]>([]);
@@ -20,6 +29,12 @@ export default function Home() {
 
   const [daily, setDaily] = useState<Skill | null>(null);
   const [showOnboard, setShowOnboard] = useState(!hasOnboarded());
+  const [remain, setRemain] = useState(timeToMidnight());
+
+  useEffect(() => {
+    const t = setInterval(() => setRemain(timeToMidnight()), 30_000);
+    return () => clearInterval(t);
+  }, []);
 
   useEffect(() => {
     Promise.all([api.get('/ai/recommend'), api.get('/worlds'), api.get('/daily-challenge')])
@@ -34,6 +49,7 @@ export default function Home() {
   if (loading) return <Spinner label="Đang tải trang chủ..." />;
   // Ưu tiên thử thách hôm nay (cron đặt mỗi ngày), nếu không có thì dùng gợi ý cá nhân
   const challenge = daily ?? recommend[0];
+  const isDaily = !!daily; // chỉ thử thách THẬT mới được thưởng x1.5
 
   return (
     <div className="flex flex-col gap-5">
@@ -42,9 +58,16 @@ export default function Home() {
 
       {challenge && (
         <Card className="bg-gradient-to-br from-honey-400 to-honey-500 text-white">
-          <p className="text-sm font-semibold uppercase opacity-90">⭐ Thử thách hôm nay</p>
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-semibold uppercase opacity-90">⭐ Thử thách hôm nay</p>
+            <span className="rounded-full bg-white/25 px-2 py-0.5 text-sm font-bold">⏳ Còn {remain.h} giờ {remain.m} phút</span>
+          </div>
           <p className="mt-1 text-2xl font-extrabold">{challenge.icon ?? '📘'} {challenge.name}</p>
-          <p className="opacity-90">Hoàn thành để nhận +{challenge.xpReward} điểm</p>
+          <p className="opacity-90">
+            {isDaily
+              ? `Hoàn thành nhận +${Math.round(challenge.xpReward * 1.5)} điểm (thưởng x1.5! 🎉)`
+              : `Hoàn thành để nhận +${challenge.xpReward} điểm`}
+          </p>
           <Button asChild variant="outline" size="lg" className="mt-3 w-full border-white bg-white text-honey-700">
             <Link to={`/skill/${challenge.id}`}>Học ngay <ArrowRight className="h-5 w-5" /></Link>
           </Button>
