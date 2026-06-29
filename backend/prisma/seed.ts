@@ -104,6 +104,10 @@ const MEDIA: MediaDef[] = [
   { code: 'ic_bee', type: 'icon', title: 'Ong Số', url: svgIcon('🐝', '#FEF3C7'), category: 'thuong_hieu', tags: ['mascot', 'ong số'], source: 'Tự tạo', license: 'Tự tạo' },
   { code: 'ic_coffee_dl', type: 'icon', title: 'Cà phê Đắk Lắk', url: svgIcon('☕', '#Fef3c7'), category: 'dak_lak', tags: ['đắk lắk', 'cà phê'], source: 'Tự tạo', license: 'Tự tạo' },
   { code: 'ic_call', type: 'icon', title: 'Gọi khẩn cấp', url: svgIcon('📞', '#FEE2E2'), category: 'an_toan', tags: ['gọi', 'khẩn cấp', '113'], source: 'Tự tạo', license: 'Tự tạo' },
+  { code: 'ic_chat', type: 'icon', title: 'Tin nhắn / Zalo', url: svgIcon('💬', '#E0F2FE'), category: 'cong_nghe', tags: ['zalo', 'tin nhắn', 'mạng xã hội'], source: 'Tự tạo', license: 'Tự tạo' },
+  { code: 'ic_social', type: 'icon', title: 'Mạng xã hội', url: svgIcon('👥', '#E0F2FE'), category: 'cong_nghe', tags: ['mạng xã hội', 'facebook'], source: 'Tự tạo', license: 'Tự tạo' },
+  { code: 'ic_news', type: 'icon', title: 'Tin giả & kiểm chứng', url: svgIcon('📰', '#FEE2E2'), category: 'an_toan', tags: ['tin giả', 'deepfake', 'kiểm chứng'], source: 'Tự tạo', license: 'Tự tạo' },
+  { code: 'ic_cart', type: 'icon', title: 'Mua sắm online', url: svgIcon('🛒', '#FEF3C7'), category: 'thanh_toan', tags: ['mua hàng', 'online', 'lừa đảo'], source: 'Tự tạo', license: 'Tự tạo' },
 ];
 type LDef = { step: 'recognize' | 'understand' | 'practice'; title: string; content: string };
 interface SkillDef {

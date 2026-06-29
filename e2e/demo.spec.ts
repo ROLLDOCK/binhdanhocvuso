@@ -24,6 +24,21 @@ async function login(page: Page, name: string) {
   if (await skip.isVisible().catch(() => false)) await skip.click();
 }
 
+/** Chơi hết một game gồm câu trắc nghiệm + chọn-nhiều (không có kéo-thả/ghép-cặp). */
+async function playSimpleGame(page: Page) {
+  for (let i = 0; i < 12; i++) {
+    await page.getByTestId('opt').first().waitFor({ state: 'visible' });
+    await page.getByTestId('opt').first().click();
+    const kiemTra = page.getByRole('button', { name: 'Kiểm tra', exact: true });
+    if (await kiemTra.isVisible().catch(() => false)) await kiemTra.click();
+    const next = page.getByRole('button', { name: /Câu tiếp theo|Hoàn thành/ });
+    await next.waitFor({ state: 'visible' });
+    const label = await next.textContent();
+    await next.click();
+    if (label?.includes('Hoàn thành')) break;
+  }
+}
+
 test('Đăng nhập và thấy trang chủ', async ({ page }) => {
   await login(page, 'Bác Lan E2E');
   await expect(page.getByText(/Thử thách hôm nay|Hành trình khám phá/).first()).toBeVisible();
@@ -122,4 +137,33 @@ test('Mở Kiểm tra lừa đảo và Bảng xếp hạng', async ({ page }) =>
   await page.goto('/leaderboard');
   await expect(page.getByRole('heading', { name: /Bảng xếp hạng/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Theo xã' })).toBeVisible();
+});
+
+test('Thế giới mới "Mạng xã hội": học kỹ năng tin giả & deepfake', async ({ page }) => {
+  await login(page, 'Bác Lan MXH');
+  await page.goto('/journey');
+  await page.getByRole('link', { name: /Mạng xã hội/ }).click();
+  await page.getByRole('link', { name: /tin giả/i }).click();
+  await expect(page.getByRole('heading', { name: /tin giả/i }).first()).toBeVisible();
+  await page.getByRole('button', { name: /Đã hiểu, tiếp tục/ }).click();
+  await page.getByRole('button', { name: /Trả lời .* câu hỏi/ }).click();
+  await playSimpleGame(page);
+  await expect(page.getByRole('heading', { name: /tin giả/i }).first()).toBeVisible();
+});
+
+test('Chế độ ôn tập: kỹ năng đã hoàn thành hiện nhãn + banner ôn tập', async ({ page }) => {
+  await login(page, 'Bác Lan OnTap');
+  await page.goto('/journey');
+  await page.getByRole('link', { name: /Mạng xã hội/ }).click();
+  await page.getByRole('link', { name: /tin giả/i }).click();
+  await page.getByRole('button', { name: /Đã hiểu, tiếp tục/ }).click();
+  await page.getByRole('button', { name: /Trả lời .* câu hỏi/ }).click();
+  await playSimpleGame(page);
+  // Trở lại trang kỹ năng: thấy nhãn "Đã hoàn thành" và nút chuyển thành "Ôn tập"
+  await expect(page.getByText(/Đã hoàn thành/).first()).toBeVisible();
+  const onTap = page.getByRole('button', { name: /Ôn tập .* câu hỏi/ });
+  await expect(onTap).toBeVisible();
+  await onTap.click();
+  // Trong game thấy banner ôn tập
+  await expect(page.getByText(/đang ôn tập/i)).toBeVisible();
 });
