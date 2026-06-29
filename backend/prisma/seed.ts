@@ -21,6 +21,7 @@ const WORLDS = [
   { code: 'benh_vien', name: 'Bệnh viện', icon: '🏥', sortOrder: 4 },
   { code: 'dich_vu_cong', name: 'Dịch vụ công', icon: '🏛️', sortOrder: 5 },
   { code: 'ai', name: 'AI trong cuộc sống', icon: '🤖', sortOrder: 6 },
+  { code: 'mang_xa_hoi', name: 'Mạng xã hội & Thông tin', icon: '💬', sortOrder: 7 },
 ];
 
 const COMMUNES = [
@@ -767,6 +768,70 @@ const EXTRA_MORE: Record<string, QDef[]> = {
   ai_an_toan: [{ type: 'doan_hinh', prompt: 'Nhận cuộc gọi video giống người thân xin chuyển tiền gấp, bạn?', options: ['Cảnh giác giả mạo bằng AI, gọi lại số quen để xác minh', 'Chuyển tiền ngay', 'Đọc OTP cho họ', 'Làm theo không cần hỏi'], answer: 0, xp: 10 }],
 };
 
+// Nội dung VIẾT TAY cho các kỹ năng MỚI (lấp mảng thiếu: mạng xã hội, tin giả/deepfake, lừa đảo mua hàng).
+const NEW_CONTENT: Record<string, { lessons: LDef[]; questions: QDef[] }> = {
+  zalo_cb: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Zalo', content: 'Zalo là ứng dụng nhắn tin, gọi điện và gọi video miễn phí qua mạng, rất phổ biến ở Việt Nam.' },
+      { step: 'understand', title: 'Hiểu về: Dùng Zalo', content: 'Kết bạn bằng số điện thoại; nhắn tin, gọi thường hoặc gọi video; gửi ảnh. Cảnh giác tin nhắn từ người lạ và đường link lạ.' },
+      { step: 'practice', title: 'Thực hành: Gọi cho người thân', content: 'Hãy nhắn tin hoặc gọi video cho một người thân qua Zalo, rồi chụp lại màn hình.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Zalo cho phép nhắn tin và gọi video miễn phí qua mạng.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Nick giống người quen nhắn vay tiền gấp qua Zalo, bạn?', options: ['Gọi điện trực tiếp xác minh người quen thật sự', 'Chuyển tiền ngay', 'Cho số tài khoản', 'Bấm link họ gửi'], answer: 0, xp: 10, mediaUrl: svgIcon('🚨', '#FEE2E2') },
+      { type: 'chon_nhieu', prompt: 'Trên Zalo cần cảnh giác điều gì?', options: ['Tin nhắn vay tiền bất ngờ', 'Đường link lạ', 'Kết bạn người lạ tùy tiện', 'Gọi video cho con cháu'], answer: [0, 1, 2], xp: 15 },
+    ],
+  },
+  facebook_cb: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Facebook', content: 'Facebook là mạng xã hội để kết nối bạn bè, xem tin tức, chia sẻ ảnh và bài viết.' },
+      { step: 'understand', title: 'Hiểu về: Dùng an toàn', content: 'Bật xác thực 2 lớp, đặt mật khẩu mạnh. Đặt bài đăng ở mức "Bạn bè" thay vì "Công khai". Cảnh giác tài khoản giả mạo người quen nhắn mượn tiền.' },
+      { step: 'practice', title: 'Thực hành: Kiểm tra quyền riêng tư', content: 'Hãy xem một bài đăng đang để chế độ công khai hay bạn bè, rồi chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Nên để bài đăng ở mức "Bạn bè" thay vì "Công khai" để bảo vệ thông tin.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Tài khoản giống hệt người quen nhắn mượn tiền, bạn?', options: ['Gọi điện trực tiếp cho người đó để xác minh', 'Chuyển tiền theo lời nhắn', 'Cho mã OTP', 'Bấm link'], answer: 0, xp: 10 },
+      { type: 'chon_nhieu', prompt: 'Bảo vệ tài khoản Facebook nên làm gì?', options: ['Bật xác thực 2 lớp', 'Đặt mật khẩu mạnh', 'Không bấm link lạ trong tin nhắn', 'Công khai số CCCD'], answer: [0, 1, 2], xp: 15 },
+    ],
+  },
+  mxh_an_toan: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Rủi ro mạng xã hội', content: 'Trên mạng xã hội có nhiều rủi ro: lừa đảo, tin giả, lộ thông tin cá nhân.' },
+      { step: 'understand', title: 'Hiểu về: Tự bảo vệ', content: 'Không công khai CCCD, số tài khoản, lịch trình. Cảnh giác lời mời đầu tư "lãi cao chắc chắn", trúng thưởng, kết bạn người lạ rồi dụ dỗ.' },
+      { step: 'practice', title: 'Thực hành: Rà soát trang cá nhân', content: 'Hãy rà soát trang cá nhân, ẩn bớt thông tin nhạy cảm, rồi chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Không nên công khai số CCCD, số tài khoản trên mạng xã hội.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Bài viết hứa "đầu tư lãi 30%/tháng, chắc chắn", bạn?', options: ['Cảnh giác, đây là dấu hiệu lừa đảo', 'Đầu tư ngay kẻo lỡ', 'Vay tiền để đầu tư', 'Rủ người thân cùng góp'], answer: 0, xp: 10, mediaUrl: svgIcon('🚨', '#FEE2E2') },
+      { type: 'ghep_cap', prompt: 'Ghép thông tin với cách xử lý đúng:', options: { left: ['Số CCCD, tài khoản', 'Ảnh đời thường'], right: ['Không công khai', 'Có thể chia sẻ bình thường'] }, answer: [0, 1], xp: 15 },
+    ],
+  },
+  tin_gia: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Tin giả & deepfake', content: 'Tin giả là thông tin sai sự thật. Deepfake là ảnh/video/giọng nói giả do AI tạo ra để lừa đảo.' },
+      { step: 'understand', title: 'Hiểu về: Kiểm chứng', content: 'Kiểm chứng ở nguồn chính thống (báo, cơ quan nhà nước). Nghi ngờ tin giật gân, hối thúc chia sẻ. Cảnh giác video/giọng người quen xin tiền — gọi lại số quen để xác minh.' },
+      { step: 'practice', title: 'Thực hành: Kiểm chứng một tin', content: 'Gặp một tin lạ, hãy kiểm tra ở một nguồn báo chính thống trước khi tin hay chia sẻ.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Video hoặc giọng nói có thể bị AI làm giả (deepfake) để lừa đảo.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Nhận video người thân xin chuyển tiền gấp, bạn?', options: ['Gọi lại số quen để xác minh, cảnh giác deepfake', 'Chuyển tiền ngay', 'Làm theo không hỏi', 'Đọc mã OTP'], answer: 0, xp: 10, mediaUrl: svgIcon('🚨', '#FEE2E2') },
+      { type: 'chon_nhieu', prompt: 'Cách kiểm chứng tin trước khi tin/chia sẻ?', options: ['Xem nguồn chính thống (báo, cơ quan)', 'Cảnh giác tin giật gân hối thúc', 'Hỏi người hiểu biết', 'Chia sẻ ngay cho nhanh'], answer: [0, 1, 2], xp: 15 },
+    ],
+  },
+  lua_dao_mua_hang: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Lừa đảo mua hàng', content: 'Lừa đảo mua hàng online: shop giả, bắt chuyển khoản trước rồi không giao, hàng không đúng mô tả.' },
+      { step: 'understand', title: 'Hiểu về: Mua an toàn', content: 'Ưu tiên thanh toán khi nhận hàng (COD); không chuyển cọc cho shop lạ; cảnh giác giá rẻ bất thường, shop mới không đánh giá; kiểm tra hàng khi nhận.' },
+      { step: 'practice', title: 'Thực hành: Chọn mua an toàn', content: 'Trước khi mua, hãy xem đánh giá shop và chọn thanh toán khi nhận (COD), rồi chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Nên ưu tiên thanh toán khi nhận hàng (COD) với shop lạ.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Shop lạ giá rẻ bất ngờ, bắt chuyển khoản 100% trước, bạn?', options: ['Không mua hoặc chọn COD, cảnh giác lừa đảo', 'Chuyển hết tiền ngay', 'Cho số thẻ và mã sau thẻ', 'Đọc mã OTP'], answer: 0, xp: 10 },
+      { type: 'keo_tha', prompt: 'Sắp đúng thứ tự mua online an toàn:', options: ['Xem đánh giá shop', 'Chọn thanh toán khi nhận (COD)', 'Nhận hàng và kiểm tra', 'Trả tiền nếu đúng'], answer: [0, 1, 2, 3], xp: 15 },
+    ],
+  },
+};
+
 const SKILLS: SkillDef[] = [
   // Cuộc sống hằng ngày
   { code: 'smartphone', name: 'Dùng điện thoại thông minh', world: 'cuoc_song', category: 'cong_nghe', difficulty: 1 },
@@ -827,6 +892,15 @@ const SKILLS: SkillDef[] = [
   { code: 'ai_dich', name: 'Dịch ngôn ngữ bằng AI', world: 'ai', category: 'ai', difficulty: 2 },
   { code: 'ai_hinh_anh', name: 'Tạo ảnh bằng AI', world: 'ai', category: 'ai', difficulty: 3 },
   { code: 'ai_an_toan', name: 'Dùng AI an toàn', world: 'ai', category: 'ai', difficulty: 2 },
+
+  // Mạng xã hội & Thông tin
+  { code: 'zalo_cb', name: 'Dùng Zalo cơ bản', world: 'mang_xa_hoi', category: 'cong_nghe', difficulty: 1 },
+  { code: 'facebook_cb', name: 'Dùng Facebook an toàn', world: 'mang_xa_hoi', category: 'cong_nghe', difficulty: 2 },
+  { code: 'mxh_an_toan', name: 'An toàn trên mạng xã hội', world: 'mang_xa_hoi', category: 'an_toan', difficulty: 2 },
+  { code: 'tin_gia', name: 'Phân biệt tin giả & deepfake', world: 'mang_xa_hoi', category: 'an_toan', difficulty: 3 },
+
+  // Đi chợ (bổ sung)
+  { code: 'lua_dao_mua_hang', name: 'Tránh lừa đảo mua hàng online', world: 'di_cho', category: 'thanh_toan', difficulty: 2 },
 ];
 
 const BADGES = [
@@ -850,6 +924,9 @@ const BADGES = [
   { code: 'xp_500', name: 'Năm trăm điểm', description: 'Đạt 500 XP', icon: '🌟', rarity: 'rare', criteria: { type: 'xp', amount: 500 } },
   { code: 'xp_1000', name: 'Nghìn điểm', description: 'Đạt 1000 XP', icon: '💫', rarity: 'legendary', criteria: { type: 'xp', amount: 1000 } },
   { code: 'practice_1', name: 'Thực hành thực tế', description: 'Hoàn thành 1 lần thực hành ngoài đời', icon: '📸', rarity: 'rare', criteria: { type: 'practice_count', count: 1 } },
+  { code: 'fact_checker', name: 'Tỉnh táo trước tin giả', description: 'Phân biệt tin giả & deepfake', icon: '🔍', rarity: 'epic', criteria: { type: 'skill_complete', skillCode: 'tin_gia' } },
+  { code: 'smart_shopper', name: 'Mua sắm thông thái', description: 'Tránh lừa đảo mua hàng online', icon: '🛍️', rarity: 'rare', criteria: { type: 'skill_complete', skillCode: 'lua_dao_mua_hang' } },
+  { code: 'world_mxh', name: 'Công dân mạng', description: 'Hoàn thành thế giới Mạng xã hội & Thông tin', icon: '💬', rarity: 'epic', criteria: { type: 'world_complete', worldCode: 'mang_xa_hoi' } },
 ];
 
 // ---------------- Sinh nội dung mặc định ----------------
@@ -937,7 +1014,7 @@ async function main() {
   for (const s of SKILLS) {
     const worldId = worldMap.get(s.world)!;
     const worldName = WORLDS.find((w) => w.code === s.world)?.name ?? '';
-    const featured = FEATURED[s.code] ?? EXTRA[s.code];
+    const featured = FEATURED[s.code] ?? EXTRA[s.code] ?? NEW_CONTENT[s.code];
     const xpReward = s.xp ?? 20 + s.difficulty * 10;
 
     const skill = await prisma.skill.upsert({
