@@ -17,6 +17,7 @@ interface Question {
   options?: any;
   mediaUrl?: string | null;
   xp: number;
+  answered?: boolean; // đã trả lời đúng trước đó (ôn tập)
 }
 interface AnswerResult { correct: boolean; correctAnswer: unknown }
 
@@ -37,6 +38,7 @@ export default function Game() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [idx, setIdx] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [reviewMode, setReviewMode] = useState(false); // kỹ năng đã hoàn thành → đang ôn tập
   const [result, setResult] = useState<AnswerResult | null>(null);
   const [earned, setEarned] = useState(0);
 
@@ -47,7 +49,13 @@ export default function Game() {
   const [multi, setMulti] = useState<number[]>([]); // chon_nhieu: các đáp án đã chọn
 
   useEffect(() => {
-    api.get(`/skills/${id}`).then((r) => setQuestions(r.data.data.questions)).finally(() => setLoading(false));
+    api
+      .get(`/skills/${id}`)
+      .then((r) => {
+        setQuestions(r.data.data.questions);
+        setReviewMode(!!r.data.data.progress?.understandCompleted);
+      })
+      .finally(() => setLoading(false));
   }, [id]);
 
   const q = questions[idx];
@@ -89,7 +97,7 @@ export default function Game() {
 
   const next = async () => {
     if (isLast) {
-      await api.post(`/skills/${id}/step`, { step: 'understand' }).catch(() => undefined);
+      await api.post(`/skills/${id}/step`, { step: 'understand' }).catch((e) => console.error('[game] complete step failed', e));
       refreshUser();
       if (earned > 0) fireConfetti();
       navigate(`/skill/${id}`);
@@ -113,13 +121,22 @@ export default function Game() {
         <div className="h-full rounded-full bg-honey-500 transition-all" style={{ width: `${((idx + (result ? 1 : 0)) / questions.length) * 100}%` }} />
       </div>
 
-      <div className="rounded-3xl bg-white p-6 shadow-sm dark:bg-slate-800">
+      {reviewMode && (
+        <div className="rounded-xl border border-honey-200 bg-honey-50 px-4 py-2 text-center font-semibold text-honey-800 dark:border-slate-700 dark:bg-slate-800 dark:text-honey-200">
+          Bạn đã hoàn thành kỹ năng này — đang ôn tập. Điểm đã được tính trước đó.
+        </div>
+      )}
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800">
         <div className="flex items-start justify-between gap-2">
           <h2 className="text-2xl font-bold leading-snug">{q.prompt}</h2>
           <SpeakButton active={speakingId === 'prompt'} onToggle={() => toggleSpeak(q.prompt, 'prompt')} />
         </div>
+        {q.answered && (
+          <p className="mt-2 text-base font-semibold text-green-600">✓ Bạn đã trả lời đúng câu này trước đó</p>
+        )}
         {q.mediaUrl && (
-          <img src={q.mediaUrl} alt="Hình minh hoạ cho câu hỏi" className="mx-auto mt-4 h-40 w-40 rounded-2xl border border-honey-200 bg-white object-contain p-2" />
+          <img src={q.mediaUrl} alt="Hình minh hoạ cho câu hỏi" className="mx-auto mt-4 h-40 w-40 rounded-2xl border border-slate-200 bg-white object-contain p-2" />
         )}
       </div>
 
@@ -175,7 +192,7 @@ export default function Game() {
       )}
 
       {result && (
-        <div className="sticky bottom-20 z-20 mt-auto flex flex-col gap-2 rounded-3xl border border-honey-200 bg-honey-50/95 p-3 shadow-lg backdrop-blur dark:border-slate-700 dark:bg-slate-900/95">
+        <div className="sticky bottom-20 z-20 mt-auto flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur dark:border-slate-700 dark:bg-slate-900/95">
           <p className={cn('text-center text-xl font-bold', result.correct ? 'text-green-600' : 'text-amber-600')}>
             {result.correct ? '🎉 Chính xác!' : 'Chưa đúng — đáp án đúng đã được tô xanh ở trên.'}
           </p>

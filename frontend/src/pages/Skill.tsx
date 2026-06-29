@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Camera, CheckCircle2, Clock, ArrowRight, Home as HomeIcon } from 'lucide-react';
+import { ArrowLeft, Camera, CheckCircle2, Clock, ArrowRight, Home as HomeIcon, Gamepad2, BookOpen, RotateCcw } from 'lucide-react';
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { useSpeech } from '@/hooks/useSpeech';
@@ -95,7 +95,9 @@ export default function Skill() {
 
       <div>
         <p className="text-slate-400">{skill.world.name}</p>
-        <h1 className="text-2xl font-extrabold">{skill.icon ?? '📘'} {skill.name}</h1>
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold">
+          {skill.icon ?? <BookOpen className="h-7 w-7 text-honey-700" />} {skill.name}
+        </h1>
         <Progress value={p?.progressPercent ?? 0} className="mt-2" />
       </div>
 
@@ -115,9 +117,15 @@ export default function Skill() {
           <LessonBlock key={l.id} lesson={l} speakingId={speakingId} onToggleSpeak={toggleSpeak} />
         ))}
         {skill.questions.length > 0 ? (
-          <Button variant="brand" size="lg" className="w-full" onClick={() => navigate(`/skill/${skill.id}/game`)}>
-            🎮 Trả lời {skill.questions.length} câu hỏi
-          </Button>
+          p?.understandCompleted ? (
+            <Button variant="outline" size="lg" className="w-full" onClick={() => navigate(`/skill/${skill.id}/game`)}>
+              <RotateCcw className="h-5 w-5" /> Ôn tập {skill.questions.length} câu hỏi
+            </Button>
+          ) : (
+            <Button variant="brand" size="lg" className="w-full" onClick={() => navigate(`/skill/${skill.id}/game`)}>
+              <Gamepad2 className="h-6 w-6" /> Trả lời {skill.questions.length} câu hỏi
+            </Button>
+          )
         ) : (
           !p?.understandCompleted && (
             <Button size="lg" className="w-full" onClick={() => markStep('understand')}>Đã hiểu →</Button>
@@ -183,6 +191,11 @@ function StepCard({ label, done, children }: { label: string; done: boolean; chi
       <div className="mb-2 flex items-center gap-2">
         {done ? <CheckCircle2 className="h-6 w-6 text-green-600" /> : <span className="h-6 w-6 rounded-full border-2 border-honey-400" />}
         <h2 className="text-xl font-bold">{label}</h2>
+        {done && (
+          <span className="ml-auto rounded-full bg-green-100 px-2.5 py-0.5 text-sm font-bold text-green-700 dark:bg-green-900/40 dark:text-green-300">
+            ✓ Đã hoàn thành
+          </span>
+        )}
       </div>
       <div className="flex flex-col gap-3">{children}</div>
     </Card>

@@ -70,12 +70,19 @@ export async function getSkill(req: AuthedRequest, res: Response) {
   }
 
   let progress = null;
+  // Tập câu đã trả lời ĐÚNG trước đó (để FE đánh dấu "đã làm" khi ôn tập).
+  const answeredSet = new Set<number>();
   if (req.user) {
     progress = toProgress(
       await prisma.userSkill.findUnique({
         where: { userId_skillId: { userId: req.user.id, skillId: id } },
       }),
     );
+    const events = await prisma.xpEvent.findMany({
+      where: { userId: req.user.id, source: 'question', refId: { in: skill.questions.map((q) => q.id) } },
+      select: { refId: true },
+    });
+    events.forEach((e) => e.refId != null && answeredSet.add(e.refId));
   }
 
   res.json({
@@ -99,6 +106,7 @@ export async function getSkill(req: AuthedRequest, res: Response) {
         options: q.options,
         mediaUrl: q.mediaUrl,
         xp: q.xp,
+        answered: answeredSet.has(q.id), // đã trả lời đúng trước đó chưa
       })),
       progress,
     },
