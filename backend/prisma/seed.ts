@@ -199,6 +199,574 @@ const FEATURED: Record<string, { lessons: LDef[]; questions: QDef[] }> = {
   },
 };
 
+// Nội dung VIẾT TAY cho các kỹ năng template (trước đây dùng mẫu chung chung).
+// Mỗi kỹ năng: 3 bài học cụ thể + 3 câu hỏi đa dạng (đúng/sai, đoán hình có ảnh, chọn nhiều).
+const EXTRA: Record<string, { lessons: LDef[]; questions: QDef[] }> = {
+  // ---------------- Cuộc sống hằng ngày ----------------
+  smartphone: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Điện thoại thông minh', content: 'Điện thoại thông minh có màn hình cảm ứng lớn, cài được nhiều ứng dụng. Bạn dùng ngón tay chạm và vuốt thay vì bấm phím cứng.' },
+      { step: 'understand', title: 'Hiểu về: Các thao tác cơ bản', content: 'Chạm 1 lần để mở ứng dụng; vuốt lên/xuống để cuộn; nút nguồn để bật/tắt màn hình; nút Home (hoặc vuốt từ cạnh dưới) để về màn hình chính.' },
+      { step: 'practice', title: 'Thực hành: Mở một ứng dụng', content: 'Hãy mở thử một ứng dụng bất kỳ rồi quay về màn hình chính, và chụp lại màn hình chính.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Chỉ cần chạm nhẹ một lần vào biểu tượng là mở được ứng dụng.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Để quay về màn hình chính, bạn làm gì?', options: ['Bấm hoặc vuốt nút Home ở dưới màn hình', 'Tắt nguồn điện thoại', 'Tháo pin ra', 'Lắc mạnh điện thoại'], answer: 0, xp: 10, mediaUrl: svgIcon('📱', '#E0F2FE') },
+      { type: 'chon_nhieu', prompt: 'Những nút thường có trên điện thoại?', options: ['Nút nguồn (bật/tắt)', 'Nút tăng/giảm âm lượng', 'Nút về màn hình chính', 'Nút in giấy'], answer: [0, 1, 2], xp: 15 },
+    ],
+  },
+  wifi: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Wifi', content: 'Wifi là mạng Internet không dây trong nhà hoặc nơi công cộng. Biểu tượng là hình các vạch sóng cong (quạt sóng).' },
+      { step: 'understand', title: 'Hiểu về: Cách kết nối', content: 'Vào Cài đặt → Wifi → bật lên → chọn tên mạng nhà bạn → nhập đúng mật khẩu → bấm Kết nối. Dùng Wifi thì không tốn dung lượng 4G.' },
+      { step: 'practice', title: 'Thực hành: Kết nối Wifi', content: 'Hãy kết nối Wifi ở nhà hoặc ở quán, rồi chụp lại màn hình có biểu tượng Wifi đã bật.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Kết nối Wifi giúp vào mạng mà không tốn dung lượng 4G.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Khi chọn mạng Wifi có hình ổ khoá, bạn cần gì?', options: ['Nhập đúng mật khẩu Wifi', 'Trả thêm tiền mặt', 'Gọi cho ngân hàng', 'Khởi động lại nhà mạng'], answer: 0, xp: 10, mediaUrl: svgIcon('📶', '#E0F2FE') },
+      { type: 'dung_sai', prompt: 'Nên cẩn thận khi dùng Wifi công cộng để giao dịch ngân hàng quan trọng.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  bluetooth: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Bluetooth', content: 'Bluetooth là kết nối không dây tầm gần giữa hai thiết bị, ví dụ điện thoại với loa hoặc tai nghe.' },
+      { step: 'understand', title: 'Hiểu về: Ghép đôi thiết bị', content: 'Bật Bluetooth trên điện thoại; bật cả thiết bị kia (loa/tai nghe) → chọn tên thiết bị trong danh sách để ghép đôi. Bluetooth chỉ kết nối ở khoảng cách gần.' },
+      { step: 'practice', title: 'Thực hành: Kết nối loa/tai nghe', content: 'Nếu có loa hoặc tai nghe Bluetooth, hãy kết nối với điện thoại và chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Bluetooth dùng để kết nối điện thoại với loa, tai nghe ở gần.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Để nghe nhạc qua loa Bluetooth, bước đầu tiên là?', options: ['Bật Bluetooth trên cả điện thoại và loa', 'Cắm dây mạng vào loa', 'Nạp 4G cho loa', 'Gọi điện cho người bán'], answer: 0, xp: 10 },
+      { type: 'dung_sai', prompt: 'Bluetooth kết nối được ở khoảng cách rất xa, hàng cây số.', options: ['Đúng', 'Sai'], answer: 1, xp: 10 },
+    ],
+  },
+  camera: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Máy ảnh', content: 'Ứng dụng Máy ảnh có biểu tượng hình chiếc máy ảnh, dùng để chụp ảnh và quay video.' },
+      { step: 'understand', title: 'Hiểu về: Chụp và quay', content: 'Mở Máy ảnh → hướng vào vật cần chụp → bấm nút tròn lớn để chụp. Muốn quay video thì chuyển sang chế độ Video rồi bấm quay. Ảnh được lưu trong Thư viện.' },
+      { step: 'practice', title: 'Thực hành: Chụp một tấm ảnh', content: 'Hãy chụp một tấm ảnh, mở Thư viện xem lại, rồi chụp/giữ lại tấm ảnh đó.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Bấm nút tròn lớn để chụp ảnh.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Muốn quay video thay vì chụp ảnh, bạn?', options: ['Chuyển sang chế độ Video rồi bấm quay', 'Tắt máy ảnh đi', 'Xoay điện thoại 3 vòng', 'Gọi cho con cháu'], answer: 0, xp: 10, mediaUrl: svgIcon('📷', '#E0F2FE') },
+      { type: 'chon_nhieu', prompt: 'Sau khi chụp, bạn có thể làm gì với ảnh?', options: ['Xem lại trong Thư viện ảnh', 'Gửi cho người thân qua Zalo', 'Xoá nếu chụp hỏng', 'Ảnh tự động in ra giấy'], answer: [0, 1, 2], xp: 15 },
+    ],
+  },
+  usb: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: USB & thẻ nhớ', content: 'USB là thiết bị nhỏ cắm vào máy để lưu và mang dữ liệu (ảnh, tài liệu) giữa các máy.' },
+      { step: 'understand', title: 'Hiểu về: Chép dữ liệu', content: 'Cắm USB vào cổng → mở Quản lý tệp → chép ảnh/tài liệu vào hoặc lấy ra. Khi rút nên chọn "Ngắt an toàn" rồi mới rút.' },
+      { step: 'practice', title: 'Thực hành: Chép một tệp', content: 'Nếu có USB, hãy chép một tấm ảnh vào USB và chụp lại màn hình.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'USB dùng để lưu và mang ảnh, tài liệu giữa các máy.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Khi muốn rút USB ra, nên làm gì?', options: ['Chọn "Ngắt an toàn" rồi mới rút', 'Giật mạnh ra ngay lập tức', 'Đổ nước rửa USB', 'Bẻ đôi USB'], answer: 0, xp: 10 },
+      { type: 'dung_sai', prompt: 'Không nên cắm USB lạ không rõ nguồn gốc vào máy của mình.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  danh_ba: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Danh bạ', content: 'Danh bạ là nơi lưu tên và số điện thoại của người thân, bạn bè để gọi nhanh mà không cần nhớ số.' },
+      { step: 'understand', title: 'Hiểu về: Lưu số và gọi', content: 'Mở Danh bạ → bấm dấu + → nhập tên và số điện thoại → Lưu. Để gọi: chọn tên người → bấm nút gọi (hình ống nghe).' },
+      { step: 'practice', title: 'Thực hành: Lưu và gọi', content: 'Hãy lưu một số mới và gọi thử cho người thân, rồi chụp lại danh bạ.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Lưu danh bạ giúp gọi nhanh mà không cần nhớ số.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Để gọi cho người đã lưu trong danh bạ, bạn?', options: ['Mở Danh bạ, chọn tên, bấm nút gọi', 'Gõ lại số từ đầu mỗi lần', 'Nhắn tin cho tổng đài', 'Tắt máy đi'], answer: 0, xp: 10, mediaUrl: svgIcon('☎️', '#E0F2FE') },
+      { type: 'chon_nhieu', prompt: 'Thông tin nên lưu cho một người trong danh bạ?', options: ['Tên người', 'Số điện thoại', 'Quan hệ (con, cháu, hàng xóm...)', 'Mật khẩu ngân hàng của họ'], answer: [0, 1, 2], xp: 15 },
+    ],
+  },
+  tin_nhan: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Tin nhắn', content: 'Ứng dụng Tin nhắn (hoặc Zalo) dùng để gửi chữ, ảnh cho người khác mà không cần gọi điện.' },
+      { step: 'understand', title: 'Hiểu về: Gửi tin nhắn', content: 'Mở Tin nhắn → chọn người nhận → gõ nội dung → bấm nút gửi (hình mũi tên). Cảnh giác tin nhắn lạ kèm đường link.' },
+      { step: 'practice', title: 'Thực hành: Gửi lời hỏi thăm', content: 'Hãy gửi một tin nhắn hỏi thăm người thân và chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Bấm nút mũi tên (gửi) để gửi tin nhắn đi.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Nhận tin nhắn lạ kèm đường link "trúng thưởng", bạn nên?', options: ['Không bấm vào link, có thể là lừa đảo', 'Bấm ngay để nhận quà', 'Gửi số CCCD để xác nhận', 'Chuyển trước phí nhận thưởng'], answer: 0, xp: 10, mediaUrl: svgIcon('✉️', '#FEE2E2') },
+      { type: 'dung_sai', prompt: 'Có thể gửi kèm ảnh trong tin nhắn.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  ban_phim: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Bàn phím', content: 'Bàn phím tự hiện ra khi bạn chạm vào một ô nhập chữ. Có thể gõ tiếng Việt có dấu.' },
+      { step: 'understand', title: 'Hiểu về: Gõ Telex', content: 'Kiểu Telex: aa→â, aw→ă, oo→ô, ow→ơ, dd→đ. Thêm dấu: s (sắc), f (huyền), r (hỏi), x (ngã), j (nặng). Ví dụ: "banj" → "bạn".' },
+      { step: 'practice', title: 'Thực hành: Gõ tên có dấu', content: 'Hãy gõ tên của bạn có dấu đầy đủ rồi chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Trong kiểu Telex, gõ "dd" sẽ ra chữ "đ".', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Để gõ chữ "â" theo kiểu Telex, bạn gõ?', options: ['aa', 'ax', 'oo', 'dd'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Để được dấu sắc (chữ á), bạn gõ thêm chữ?', options: ['s', 'f', 'r', 'j'], answer: 0, xp: 10 },
+    ],
+  },
+  mat_khau_manh: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Mật khẩu', content: 'Mật khẩu bảo vệ tài khoản của bạn. Mật khẩu yếu như "123456" rất dễ bị kẻ xấu đoán ra.' },
+      { step: 'understand', title: 'Hiểu về: Mật khẩu mạnh', content: 'Mật khẩu mạnh nên dài, có chữ hoa, chữ thường, số và ký tự đặc biệt. Tránh dùng ngày sinh, số điện thoại, hay 123456. Ví dụ: "Bmt@2026!".' },
+      { step: 'practice', title: 'Thực hành: Nghĩ một mật khẩu mạnh', content: 'Hãy nghĩ một mật khẩu mạnh (không nói ra), viết cất ở nơi an toàn, rồi chụp lại nơi cất giữ.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Mật khẩu "123456" là an toàn.', options: ['Đúng', 'Sai'], answer: 1, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Mật khẩu nào mạnh nhất?', options: ['Bmt@2026!', '123456', 'matkhau', '000000'], answer: 0, xp: 10, mediaUrl: svgIcon('🛡️', '#DCFCE7') },
+      { type: 'chon_nhieu', prompt: 'Mật khẩu mạnh nên có gì?', options: ['Chữ hoa và chữ thường', 'Chữ số', 'Ký tự đặc biệt (@, !, #)', 'Tên và ngày sinh của mình'], answer: [0, 1, 2], xp: 15 },
+    ],
+  },
+  '2fa': {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Xác thực 2 lớp', content: 'Xác thực 2 lớp (2FA) là lớp bảo vệ thứ hai ngoài mật khẩu, thường là một mã OTP gửi về điện thoại.' },
+      { step: 'understand', title: 'Hiểu về: Vì sao an toàn hơn', content: 'Khi bật 2FA cho Facebook, Zalo hay ngân hàng, kẻ xấu dù biết mật khẩu vẫn không vào được vì thiếu mã OTP gửi về máy bạn.' },
+      { step: 'practice', title: 'Thực hành: Bật 2 lớp', content: 'Hãy vào phần Bảo mật của một tài khoản, bật xác thực 2 lớp và chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Xác thực 2 lớp giúp tài khoản an toàn hơn.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Xác thực 2 lớp thường dùng thêm gì khi đăng nhập?', options: ['Mã OTP gửi về điện thoại', 'Chữ ký tay', 'Ảnh CMND gửi người lạ', 'Số tiền chuyển khoản'], answer: 0, xp: 10, mediaUrl: svgIcon('🔐', '#FEF9C3') },
+      { type: 'dung_sai', prompt: 'Nên đọc mã OTP của lớp bảo vệ thứ hai cho người lạ gọi điện hỏi.', options: ['Đúng', 'Sai'], answer: 1, xp: 10 },
+    ],
+  },
+  ma_doc: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Phần mềm độc hại', content: 'Phần mềm độc hại là ứng dụng xấu được cài lén vào máy để đánh cắp thông tin hoặc tiền của bạn.' },
+      { step: 'understand', title: 'Hiểu về: Cách phòng tránh', content: 'Chỉ tải ứng dụng từ kho chính thức (CH Play, App Store). Không cài file lạ gửi qua tin nhắn/Zalo. Không cấp quyền tuỳ tiện cho ứng dụng.' },
+      { step: 'practice', title: 'Thực hành: Rà soát ứng dụng', content: 'Hãy xem trong máy có ứng dụng lạ không rõ nguồn gốc không, và chụp lại danh sách ứng dụng.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Chỉ nên tải ứng dụng từ kho chính thức (CH Play, App Store).', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Người lạ gửi file lạ qua Zalo bảo cài để "nhận quà", bạn?', options: ['Không cài, đây là dấu hiệu cài mã độc', 'Cài ngay để nhận quà', 'Gửi lại cho bạn bè cùng cài', 'Tắt chống virus rồi cài'], answer: 0, xp: 10, mediaUrl: svgIcon('🚨', '#FEE2E2') },
+      { type: 'chon_nhieu', prompt: 'Cách phòng phần mềm độc hại?', options: ['Tải ứng dụng từ kho chính thức', 'Không cài file lạ', 'Không bấm link lạ', 'Cho người lạ mượn máy cài hộ'], answer: [0, 1, 2], xp: 15 },
+    ],
+  },
+  link_gia: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Link giả', content: 'Link giả là đường dẫn giả mạo ngân hàng, cơ quan nhà nước để lừa bạn nhập mật khẩu, OTP.' },
+      { step: 'understand', title: 'Hiểu về: Dấu hiệu nhận biết', content: 'Địa chỉ web sai chính tả so với trang thật; tin nhắn hối thúc "tài khoản bị khoá, bấm ngay"; yêu cầu nhập mật khẩu/OTP. Hãy kiểm tra kỹ, nghi ngờ thì hỏi người thân.' },
+      { step: 'practice', title: 'Thực hành: Xử lý link lạ', content: 'Khi nhận link lạ, hãy bỏ qua hoặc hỏi người thân. Chụp lại tin nhắn nghi ngờ (nếu có) để cảnh giác.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Link lạ hối thúc nhập mật khẩu/OTP thường là lừa đảo.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Tin nhắn "tài khoản bị khoá, bấm link để mở" từ số lạ, bạn?', options: ['Không bấm, gọi tổng đài ngân hàng chính thức để hỏi', 'Bấm link và nhập mật khẩu ngay', 'Nhập luôn mã OTP', 'Chuyển tiền để "mở khoá"'], answer: 0, xp: 10, mediaUrl: svgIcon('🚨', '#FEE2E2') },
+      { type: 'dung_sai', prompt: 'Trang web ngân hàng giả thường có địa chỉ sai chính tả so với trang thật.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  // ---------------- Đi chợ ----------------
+  vi_dien_tu: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Ví điện tử', content: 'Ví điện tử (Momo, ZaloPay, VNPay) là ứng dụng giữ tiền trên điện thoại để thanh toán nhanh.' },
+      { step: 'understand', title: 'Hiểu về: Cách dùng ví', content: 'Liên kết với ngân hàng → nạp tiền vào ví → quét mã QR hoặc chọn người nhận để trả. Nên đặt mật khẩu/vân tay để mở ví.' },
+      { step: 'practice', title: 'Thực hành: Xem số dư ví', content: 'Hãy mở ứng dụng ví điện tử, xem số dư và chụp lại (che số nếu muốn).' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Ví điện tử giúp thanh toán nhanh mà không cần tiền mặt.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Khi trả tiền bằng ví điện tử, nên?', options: ['Kiểm tra đúng số tiền và người nhận trước khi xác nhận', 'Đưa điện thoại cho người lạ bấm hộ', 'Đọc mật khẩu ví cho người bán', 'Xác nhận thật nhanh không cần xem'], answer: 0, xp: 10, mediaUrl: svgIcon('💳', '#FCE7F3') },
+      { type: 'dung_sai', prompt: 'Nên đặt mật khẩu hoặc vân tay để mở ví điện tử.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  mua_online: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Mua hàng online', content: 'Mua hàng online là đặt hàng qua ứng dụng/website, hàng được giao tận nhà.' },
+      { step: 'understand', title: 'Hiểu về: Mua an toàn', content: 'Chọn shop uy tín, xem đánh giá của người mua trước. Ưu tiên thanh toán khi nhận hàng (COD), kiểm tra hàng rồi mới trả tiền.' },
+      { step: 'practice', title: 'Thực hành: Xem đánh giá', content: 'Hãy xem một sản phẩm và đọc đánh giá của người mua, rồi chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Nên xem đánh giá của người mua trước khi đặt hàng.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Shop lạ yêu cầu chuyển khoản trước toàn bộ tiền mới giao, bạn?', options: ['Cẩn thận, ưu tiên thanh toán khi nhận hàng (COD)', 'Chuyển hết ngay không cần nghĩ', 'Gửi luôn mã OTP ngân hàng', 'Cho số thẻ và mã phía sau thẻ'], answer: 0, xp: 10 },
+      { type: 'chon_nhieu', prompt: 'Mua online an toàn nên làm gì?', options: ['Chọn shop uy tín, nhiều đánh giá tốt', 'Kiểm tra hàng khi nhận', 'Giữ lại đơn hàng/hoá đơn', 'Chuyển khoản trước cho shop lạ không rõ'], answer: [0, 1, 2], xp: 15 },
+    ],
+  },
+  so_sanh_gia: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: So sánh giá', content: 'Cùng một món hàng, mỗi nơi bán một giá khác nhau. So sánh giúp bạn mua được giá hợp lý.' },
+      { step: 'understand', title: 'Hiểu về: Xem giá và đánh giá', content: 'Xem giá ở vài shop, đọc đánh giá sao và bình luận thật. Cảnh giác giá rẻ bất thường vì có thể là hàng giả hoặc lừa đảo.' },
+      { step: 'practice', title: 'Thực hành: So giá một món', content: 'Hãy so sánh giá một món hàng ở 2 nơi khác nhau và chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Nên so sánh giá ở vài nơi trước khi mua.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Một món có giá rẻ bất thường so với nơi khác, bạn nên?', options: ['Cảnh giác, có thể là hàng giả hoặc lừa đảo', 'Mua thật nhiều ngay lập tức', 'Tin tuyệt đối vì rẻ là tốt', 'Chuyển tiền đặt cọc ngay'], answer: 0, xp: 10 },
+      { type: 'dung_sai', prompt: 'Đánh giá nhiều sao kèm bình luận thật giúp nhận biết shop tốt hơn.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  ma_giam_gia: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Mã giảm giá', content: 'Mã giảm giá (voucher) giúp bạn bớt tiền khi mua hàng online.' },
+      { step: 'understand', title: 'Hiểu về: Cách dùng mã', content: 'Tìm mã trong ứng dụng → bấm "Lưu" → khi thanh toán chọn "Áp dụng mã giảm giá". Xem điều kiện áp dụng (giá trị đơn tối thiểu, hạn dùng).' },
+      { step: 'practice', title: 'Thực hành: Lưu một mã', content: 'Hãy tìm và lưu một mã giảm giá trong ứng dụng mua sắm, rồi chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Mã giảm giá giúp tiết kiệm tiền khi mua hàng.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Để được giảm tiền, khi thanh toán bạn cần?', options: ['Chọn "Áp dụng mã giảm giá"', 'Gọi cho người giao hàng', 'In mã ra giấy', 'Trả thêm phí mở mã'], answer: 0, xp: 10 },
+      { type: 'dung_sai', prompt: 'Có người lạ xin mã OTP để "tặng voucher" — nên cho họ.', options: ['Đúng', 'Sai'], answer: 1, xp: 10 },
+    ],
+  },
+  giao_hang: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Theo dõi đơn hàng', content: 'Sau khi đặt, mỗi đơn hàng có mã để bạn theo dõi đang đi tới đâu.' },
+      { step: 'understand', title: 'Hiểu về: Xem trạng thái', content: 'Mở ứng dụng → mục Đơn hàng → xem trạng thái (đang giao, đã giao). Khi nhận hàng, kiểm tra rồi mới trả tiền.' },
+      { step: 'practice', title: 'Thực hành: Xem một đơn', content: 'Hãy mở mục Đơn hàng và xem trạng thái một đơn, rồi chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Có thể theo dõi đơn hàng đang đi tới đâu trong ứng dụng.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Người giao hàng gọi báo "cần chuyển khoản phí trước khi giao", bạn?', options: ['Cảnh giác, nhận hàng và trả tiền mặt khi nhận', 'Chuyển khoản ngay theo lời họ', 'Đọc mã OTP cho họ', 'Gửi ảnh thẻ ngân hàng'], answer: 0, xp: 10 },
+      { type: 'dung_sai', prompt: 'Nên kiểm tra hàng khi nhận trước khi trả tiền.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  hoa_don_dt: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Hoá đơn điện tử', content: 'Hoá đơn điện tử là hoá đơn gửi qua email hoặc ứng dụng thay cho hoá đơn giấy.' },
+      { step: 'understand', title: 'Hiểu về: Xem và lưu', content: 'Sau khi mua, hoá đơn được gửi vào email hoặc lưu trong ứng dụng. Bạn có thể xem lại, tải về để đối chiếu khi cần.' },
+      { step: 'practice', title: 'Thực hành: Tìm một hoá đơn', content: 'Hãy tìm một hoá đơn điện tử trong email hoặc ứng dụng và chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Hoá đơn điện tử có thể xem lại trong email hoặc ứng dụng.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Hoá đơn điện tử thường được gửi tới đâu?', options: ['Email hoặc ứng dụng của bạn', 'Gửi bằng thư tay qua bưu điện', 'Đọc qua loa phường', 'Dán ở chợ'], answer: 0, xp: 10 },
+      { type: 'dung_sai', prompt: 'Nên lưu lại hoá đơn để đối chiếu khi cần.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  // ---------------- Ngân hàng ----------------
+  pos: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Máy POS', content: 'Máy POS ở cửa hàng dùng để quẹt hoặc chạm thẻ ngân hàng khi thanh toán không dùng tiền mặt.' },
+      { step: 'understand', title: 'Hiểu về: Cách quẹt thẻ', content: 'Đưa thẻ quẹt hoặc chạm vào máy POS → nếu máy yêu cầu thì nhập mã PIN (nhớ che tay) → lấy lại thẻ và giữ hoá đơn.' },
+      { step: 'practice', title: 'Thực hành: Quẹt thẻ', content: 'Khi mua hàng, hãy quan sát hoặc tự quẹt thẻ ở máy POS và chụp lại biên lai.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Khi nhập mã PIN ở máy POS, nên che tay lại.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Sau khi quẹt thẻ POS xong, nên?', options: ['Lấy lại thẻ và giữ hoá đơn', 'Để quên thẻ ở quầy', 'Đọc mã PIN cho nhân viên', 'Đưa thẻ cho người lạ giữ'], answer: 0, xp: 10, mediaUrl: svgIcon('💳', '#FCE7F3') },
+      { type: 'dung_sai', prompt: 'Nên đưa thẻ và mã PIN cho người khác quẹt hộ ở nơi lạ.', options: ['Đúng', 'Sai'], answer: 1, xp: 10 },
+    ],
+  },
+  mobile_banking: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Mobile Banking', content: 'Mobile Banking là ứng dụng ngân hàng trên điện thoại để chuyển tiền, xem số dư, thanh toán hoá đơn.' },
+      { step: 'understand', title: 'Hiểu về: Đăng nhập an toàn', content: 'Đăng nhập bằng mật khẩu hoặc vân tay. Mọi giao dịch xác nhận bằng OTP. Không cho ai mượn, không đọc OTP cho người lạ.' },
+      { step: 'practice', title: 'Thực hành: Xem số dư', content: 'Hãy mở ứng dụng ngân hàng, xem số dư và chụp lại (che số tài khoản).' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Mobile Banking cho phép chuyển tiền mà không cần ra quầy.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Để bảo vệ ứng dụng ngân hàng, nên?', options: ['Đặt mật khẩu/vân tay và không cho ai mượn', 'Ghi mật khẩu dán sau điện thoại', 'Đọc OTP cho người gọi điện', 'Cho người lạ đăng nhập hộ'], answer: 0, xp: 10, mediaUrl: svgIcon('🏦', '#FCE7F3') },
+      { type: 'chon_nhieu', prompt: 'Khi dùng Mobile Banking, tuyệt đối KHÔNG nên làm gì?', options: ['Đọc OTP cho người lạ', 'Cho người khác mật khẩu', 'Bấm link lạ để "nâng cấp app"', 'Kiểm tra kỹ số tiền trước khi chuyển'], answer: [0, 1, 2], xp: 15 },
+    ],
+  },
+  chuyen_khoan: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Chuyển khoản', content: 'Chuyển khoản là gửi tiền từ tài khoản của bạn sang người khác qua ứng dụng ngân hàng.' },
+      { step: 'understand', title: 'Hiểu về: Các bước chuyển tiền', content: 'Chọn Chuyển tiền → nhập số tài khoản và ngân hàng → KIỂM TRA ĐÚNG TÊN người nhận → nhập số tiền → xác nhận bằng OTP. Sai số tài khoản có thể mất tiền.' },
+      { step: 'practice', title: 'Thực hành: Kiểm tra tên người nhận', content: 'Nếu có thể, hãy chuyển một khoản nhỏ cho người thân và kiểm tra kỹ tên người nhận, rồi chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Trước khi chuyển, phải kiểm tra đúng tên người nhận.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Người tự xưng công an gọi yêu cầu chuyển tiền "để chứng minh trong sạch", bạn?', options: ['Không chuyển, đây là lừa đảo, báo người thân/công an khu vực', 'Chuyển ngay theo lời họ', 'Đọc OTP cho họ', 'Cung cấp số thẻ và mật khẩu'], answer: 0, xp: 10, mediaUrl: svgIcon('🚨', '#FEE2E2') },
+      { type: 'dung_sai', prompt: 'Chuyển nhầm số tài khoản có thể mất tiền, nên kiểm tra kỹ.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  sao_ke: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Sao kê & số dư', content: 'Sao kê là danh sách các giao dịch đã thực hiện. Số dư là số tiền còn trong tài khoản.' },
+      { step: 'understand', title: 'Hiểu về: Kiểm tra giao dịch', content: 'Trong ứng dụng ngân hàng → Lịch sử giao dịch/Sao kê → xem các khoản tiền vào, tiền ra. Kiểm tra định kỳ để phát hiện giao dịch lạ.' },
+      { step: 'practice', title: 'Thực hành: Xem lịch sử', content: 'Hãy mở lịch sử giao dịch và xem một khoản gần nhất, rồi chụp lại (che số nhạy cảm).' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Sao kê giúp kiểm tra các khoản tiền vào/ra tài khoản.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Thấy một giao dịch lạ mình không thực hiện, nên?', options: ['Liên hệ ngay tổng đài ngân hàng chính thức', 'Bỏ qua không quan tâm', 'Đọc OTP cho người gọi điện hỏi', 'Chuyển thêm tiền để "kiểm tra"'], answer: 0, xp: 10 },
+      { type: 'dung_sai', prompt: 'Nên kiểm tra sao kê định kỳ để phát hiện giao dịch lạ.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  khoa_the: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Khoá thẻ', content: 'Khi mất thẻ hoặc nghi ngờ lộ thông tin thẻ, bạn cần khoá thẻ ngay để tránh bị mất tiền.' },
+      { step: 'understand', title: 'Hiểu về: Cách khoá thẻ', content: 'Trong ứng dụng ngân hàng có nút Khoá thẻ; hoặc gọi tổng đài ngân hàng để khoá khẩn cấp. Nên biết trước số tổng đài ngân hàng của mình.' },
+      { step: 'practice', title: 'Thực hành: Tìm nút khoá thẻ', content: 'Hãy tìm nút Khoá thẻ trong ứng dụng (không bấm khoá thật) và chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Khi mất thẻ, nên khoá thẻ ngay để tránh bị mất tiền.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Phát hiện mất thẻ ngân hàng, việc cần làm ngay?', options: ['Khoá thẻ qua app hoặc gọi tổng đài ngân hàng', 'Đợi vài ngày xem sao', 'Đăng số thẻ lên mạng nhờ tìm', 'Cho người nhặt được biết mã PIN'], answer: 0, xp: 10, mediaUrl: svgIcon('💳', '#FCE7F3') },
+      { type: 'dung_sai', prompt: 'Nên biết số tổng đài ngân hàng của mình để gọi khi khẩn cấp.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  tiet_kiem_online: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Tiết kiệm online', content: 'Gửi tiết kiệm online là mở sổ tiết kiệm ngay trên ứng dụng ngân hàng, không cần ra quầy.' },
+      { step: 'understand', title: 'Hiểu về: Cách gửi', content: 'Trong ứng dụng → Tiết kiệm → chọn kỳ hạn và số tiền → xác nhận. Xem kỹ lãi suất từng kỳ hạn. Chỉ gửi trong chính app ngân hàng, không qua link lạ.' },
+      { step: 'practice', title: 'Thực hành: Xem lãi suất', content: 'Hãy mở mục Tiết kiệm trong app, xem lãi suất các kỳ hạn và chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Có thể gửi tiết kiệm qua app ngân hàng mà không cần ra quầy.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Trước khi gửi tiết kiệm online, nên xem gì?', options: ['Kỳ hạn và lãi suất', 'Chỉ cần nhắm mắt bấm', 'Số điện thoại người lạ', 'Mật khẩu của người khác'], answer: 0, xp: 10 },
+      { type: 'dung_sai', prompt: 'Chỉ nên gửi tiết kiệm trong chính app ngân hàng của mình, không qua link lạ.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  // ---------------- Bệnh viện ----------------
+  vssid: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: VssID', content: 'VssID là ứng dụng bảo hiểm xã hội số, có thẻ BHYT điện tử thay cho thẻ giấy.' },
+      { step: 'understand', title: 'Hiểu về: Dùng VssID', content: 'Cài VssID → đăng nhập bằng mã số BHXH → xem thẻ BHYT, quá trình đóng bảo hiểm. Khi đi khám có thể xuất trình thẻ BHYT trên app.' },
+      { step: 'practice', title: 'Thực hành: Xem thẻ BHYT', content: 'Hãy mở VssID, xem thẻ BHYT điện tử và chụp lại (che mã số).' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'VssID cho phép dùng thẻ BHYT điện tử khi đi khám bệnh.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Đi khám bệnh, thay vì thẻ BHYT giấy bạn có thể?', options: ['Xuất trình thẻ BHYT trên app VssID', 'Tự in thẻ giả', 'Mượn thẻ của người khác', 'Bỏ qua không cần BHYT'], answer: 0, xp: 10, mediaUrl: svgIcon('🏥', '#DBEAFE') },
+      { type: 'dung_sai', prompt: 'Không nên cho người lạ mượn tài khoản VssID của mình.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  dat_lich_kham: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Đặt lịch khám', content: 'Đặt lịch khám online qua app/website bệnh viện giúp bạn đỡ phải xếp hàng lâu.' },
+      { step: 'understand', title: 'Hiểu về: Các bước đặt lịch', content: 'Chọn bệnh viện → chọn khoa, ngày và giờ → điền thông tin cá nhân → xác nhận. Nhớ đến đúng giờ đã hẹn.' },
+      { step: 'practice', title: 'Thực hành: Xem chức năng đặt lịch', content: 'Hãy xem chức năng đặt lịch khám của một bệnh viện và chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Đặt lịch khám online giúp đỡ phải xếp hàng lâu.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Khi đặt lịch khám online cần chuẩn bị gì?', options: ['Thông tin cá nhân và chọn ngày giờ phù hợp', 'Số thẻ ngân hàng và mã PIN', 'Mật khẩu Facebook', 'Ảnh CMND gửi người lạ'], answer: 0, xp: 10 },
+      { type: 'dung_sai', prompt: 'Nên đến đúng giờ đã hẹn khi đặt lịch khám.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  ho_so_suc_khoe: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Hồ sơ sức khoẻ điện tử', content: 'Hồ sơ sức khoẻ điện tử lưu thông tin khám chữa bệnh của bạn: tiền sử bệnh, đơn thuốc, kết quả xét nghiệm.' },
+      { step: 'understand', title: 'Hiểu về: Lợi ích', content: 'Xem trên app y tế hoặc VNeID. Bác sĩ xem được tiền sử bệnh nên bạn đỡ phải khai lại nhiều lần. Đây là thông tin riêng tư, cần bảo mật.' },
+      { step: 'practice', title: 'Thực hành: Tìm hồ sơ sức khoẻ', content: 'Hãy tìm mục hồ sơ sức khoẻ (nếu có) trong app và xem, rồi chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Hồ sơ sức khoẻ điện tử lưu thông tin khám chữa bệnh của bạn.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Lợi ích của hồ sơ sức khoẻ điện tử?', options: ['Bác sĩ xem được tiền sử bệnh, đỡ khai lại nhiều lần', 'Ai cũng xem được tự do', 'Thay thế việc đi khám bệnh', 'Dùng để vay tiền'], answer: 0, xp: 10 },
+      { type: 'dung_sai', prompt: 'Thông tin sức khoẻ là riêng tư, không nên chia sẻ tuỳ tiện.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  tra_cuu_thuoc: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Tra cứu thuốc', content: 'Bạn có thể tra tên thuốc, công dụng, cách dùng qua app hoặc website chính thống.' },
+      { step: 'understand', title: 'Hiểu về: Tra ở nguồn tin cậy', content: 'Tra ở nguồn tin cậy (cơ sở y tế, dược sĩ). KHÔNG tự ý mua thuốc theo lời mách trên mạng hay "thuốc thần chữa bách bệnh".' },
+      { step: 'practice', title: 'Thực hành: Tra một loại thuốc', content: 'Hãy tra một loại thuốc thông thường ở nguồn chính thống và chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Nên tra thông tin thuốc ở nguồn chính thống, tin cậy.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Người lạ trên mạng khuyên mua "thuốc thần chữa bách bệnh", bạn?', options: ['Không tin, hỏi bác sĩ/dược sĩ trước', 'Mua ngay thật nhiều', 'Chuyển tiền đặt cọc liền', 'Chia sẻ cho mọi người cùng mua'], answer: 0, xp: 10 },
+      { type: 'dung_sai', prompt: 'Nên hỏi bác sĩ hoặc dược sĩ trước khi dùng thuốc lạ.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  tu_van_tu_xa: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Tư vấn y tế từ xa', content: 'Tư vấn y tế từ xa là khám/tư vấn với bác sĩ qua cuộc gọi video, không cần đến tận viện.' },
+      { step: 'understand', title: 'Hiểu về: Cách tư vấn', content: 'Đặt lịch tư vấn → gọi video với bác sĩ → mô tả triệu chứng rõ ràng → nhận lời khuyên hoặc đơn thuốc điện tử. Cần mạng tốt. Chỉ dùng cơ sở y tế chính thống.' },
+      { step: 'practice', title: 'Thực hành: Tìm hiểu dịch vụ', content: 'Hãy tìm hiểu dịch vụ tư vấn từ xa của một bệnh viện và chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Tư vấn y tế từ xa giúp gặp bác sĩ qua video mà không cần đến viện.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Khi tư vấn y tế từ xa, bạn cần?', options: ['Kết nối mạng tốt và mô tả triệu chứng rõ ràng', 'Cung cấp mật khẩu ngân hàng', 'Gửi mã OTP cho bác sĩ', 'Chuyển tiền cho người lạ'], answer: 0, xp: 10 },
+      { type: 'dung_sai', prompt: 'Chỉ nên dùng dịch vụ tư vấn của cơ sở y tế chính thống.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  lay_so_kiosk: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Kiosk lấy số', content: 'Kiosk là máy tự phục vụ đặt ở bệnh viện để bạn tự lấy số thứ tự khám.' },
+      { step: 'understand', title: 'Hiểu về: Cách lấy số', content: 'Chạm vào màn hình kiosk → quét thẻ BHYT/CCCD hoặc nhập thông tin theo hướng dẫn → lấy phiếu số → ngồi chờ gọi số. Làm theo màn hình từng bước.' },
+      { step: 'practice', title: 'Thực hành: Lấy số', content: 'Hãy quan sát hoặc dùng kiosk lấy số khám và chụp lại phiếu số.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Kiosk ở bệnh viện giúp tự lấy số thứ tự khám.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Để lấy số ở kiosk, thường bạn?', options: ['Quét thẻ BHYT/CCCD hoặc nhập thông tin theo màn hình', 'Đập vào máy cho ra số', 'Gọi điện cho bác sĩ', 'Trả tiền mặt cho máy'], answer: 0, xp: 10 },
+      { type: 'dung_sai', prompt: 'Nên làm theo hướng dẫn trên màn hình kiosk từng bước.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  // ---------------- Dịch vụ công ----------------
+  dvc_quocgia: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Cổng dịch vụ công', content: 'Cổng dịch vụ công quốc gia (dichvucong.gov.vn) là nơi làm thủ tục hành chính online, không cần đến cơ quan.' },
+      { step: 'understand', title: 'Hiểu về: Cách làm thủ tục', content: 'Đăng nhập bằng tài khoản VNeID → chọn thủ tục → điền hồ sơ, đính kèm giấy tờ → nộp. Theo dõi kết quả online. Chỉ làm trên trang chính thức, cảnh giác trang giả.' },
+      { step: 'practice', title: 'Thực hành: Xem một thủ tục', content: 'Hãy vào Cổng dịch vụ công và xem một thủ tục, rồi chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Cổng dịch vụ công giúp làm thủ tục mà không cần đến cơ quan.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Để đăng nhập Cổng dịch vụ công quốc gia, thường dùng?', options: ['Tài khoản VNeID (định danh điện tử)', 'Mật khẩu Facebook', 'Số thẻ ngân hàng', 'Mã OTP của người khác'], answer: 0, xp: 10, mediaUrl: svgIcon('🏛️', '#E0E7FF') },
+      { type: 'dung_sai', prompt: 'Chỉ nên làm thủ tục trên trang chính thức dichvucong.gov.vn, cảnh giác trang giả.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  cu_tru_dt: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Thông tin cư trú điện tử', content: 'Thông tin cư trú (thường trú, tạm trú) nay được quản lý điện tử thay cho sổ hộ khẩu giấy.' },
+      { step: 'understand', title: 'Hiểu về: Tra cứu, khai báo', content: 'Tra cứu hoặc khai báo qua VNeID hoặc Cổng dịch vụ công. Có thể đăng ký tạm trú online, không cần đến trụ sở.' },
+      { step: 'practice', title: 'Thực hành: Tìm mục cư trú', content: 'Hãy tìm mục thông tin cư trú trong VNeID và chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Sổ hộ khẩu giấy nay đã chuyển sang quản lý điện tử.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Đăng ký tạm trú nay có thể làm bằng cách nào?', options: ['Online qua Cổng dịch vụ công/VNeID', 'Chỉ làm được sau 22 giờ', 'Trả phí cho người lạ qua mạng', 'Nhắn tin cho số lạ'], answer: 0, xp: 10 },
+      { type: 'dung_sai', prompt: 'Thông tin cư trú là dữ liệu cá nhân, cần được bảo mật.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  chu_ky_so: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Chữ ký số', content: 'Chữ ký số là chữ ký điện tử có giá trị pháp lý để ký văn bản trực tuyến.' },
+      { step: 'understand', title: 'Hiểu về: Cách dùng', content: 'Đăng ký chữ ký số với nhà cung cấp → dùng để ký hợp đồng, hồ sơ điện tử từ xa mà không cần in giấy. Mã PIN chữ ký số phải giữ bí mật tuyệt đối.' },
+      { step: 'practice', title: 'Thực hành: Tìm hiểu chữ ký số', content: 'Hãy tìm hiểu chữ ký số là gì và dùng khi nào, rồi ghi lại 1 điều bạn học được.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Chữ ký số dùng để ký văn bản điện tử có giá trị pháp lý.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Mã PIN/khoá chữ ký số của bạn, nên?', options: ['Giữ bí mật, không cho người khác', 'Dán lên màn hình', 'Gửi cho người lạ qua Zalo', 'Đăng lên mạng xã hội'], answer: 0, xp: 10 },
+      { type: 'dung_sai', prompt: 'Chữ ký số giúp ký hợp đồng từ xa mà không cần in giấy.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  nop_phi_online: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Nộp phí online', content: 'Bạn có thể nộp phí, lệ phí thủ tục hành chính qua mạng, không cần đến quầy.' },
+      { step: 'understand', title: 'Hiểu về: Cách nộp', content: 'Trên Cổng dịch vụ công → chọn thanh toán → qua ngân hàng hoặc ví → giữ lại biên lai điện tử. Cảnh giác người mạo danh cán bộ yêu cầu chuyển phí vào tài khoản cá nhân.' },
+      { step: 'practice', title: 'Thực hành: Xem chức năng nộp phí', content: 'Hãy xem chức năng nộp phí online của một thủ tục và chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Có thể nộp phí, lệ phí thủ tục qua mạng.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Khi nộp phí online, nên?', options: ['Thanh toán trên cổng chính thức và giữ biên lai', 'Chuyển tiền cho số tài khoản lạ ai đó nhắn', 'Đọc OTP cho người gọi điện', 'Trả tiền mặt cho người lạ'], answer: 0, xp: 10 },
+      { type: 'dung_sai', prompt: 'Cảnh giác người mạo danh cán bộ yêu cầu chuyển phí vào tài khoản cá nhân.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  phan_anh: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Phản ánh kiến nghị', content: 'Người dân có thể gửi phản ánh, kiến nghị tới cơ quan nhà nước qua app hoặc cổng online.' },
+      { step: 'understand', title: 'Hiểu về: Cách gửi', content: 'Chọn mục Phản ánh kiến nghị → mô tả rõ sự việc, kèm ảnh/bằng chứng → gửi. Có thể theo dõi kết quả xử lý trên hệ thống.' },
+      { step: 'practice', title: 'Thực hành: Tìm mục phản ánh', content: 'Hãy tìm mục phản ánh kiến nghị trên cổng hoặc app và chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Người dân có thể gửi phản ánh, kiến nghị tới cơ quan nhà nước qua mạng.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Khi gửi phản ánh, nên?', options: ['Mô tả rõ sự việc, kèm ảnh/bằng chứng', 'Bịa đặt thông tin sai', 'Xúc phạm người khác', 'Gửi mật khẩu cá nhân'], answer: 0, xp: 10 },
+      { type: 'dung_sai', prompt: 'Có thể theo dõi kết quả xử lý phản ánh trên hệ thống.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  bao_ve_ttcn: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Thông tin cá nhân', content: 'Thông tin cá nhân gồm CCCD, số tài khoản, mật khẩu, mã OTP... đều cần được bảo vệ chặt chẽ.' },
+      { step: 'understand', title: 'Hiểu về: Cách bảo vệ', content: 'Không cung cấp thông tin cá nhân cho người lạ. Cẩn thận khi điền thông tin trên mạng. Chỉ chia sẻ ở nơi chính thống, tin cậy.' },
+      { step: 'practice', title: 'Thực hành: Rà soát thông tin', content: 'Hãy rà soát những nơi bạn đã chia sẻ thông tin cá nhân và hạn chế bớt.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Không nên cung cấp CCCD, OTP, mật khẩu cho người lạ.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Người lạ gọi điện xin số CCCD và mã OTP để "cập nhật thông tin", bạn?', options: ['Từ chối, đây là dấu hiệu lừa đảo', 'Đọc hết cho họ', 'Gửi ảnh CCCD qua Zalo', 'Cho cả mật khẩu ngân hàng'], answer: 0, xp: 10, mediaUrl: svgIcon('🛡️', '#DCFCE7') },
+      { type: 'chon_nhieu', prompt: 'Thông tin nào cần giữ bí mật?', options: ['Mã OTP', 'Mật khẩu', 'Số thẻ và mã phía sau thẻ ngân hàng', 'Tên gọi thường ngày'], answer: [0, 1, 2], xp: 15 },
+    ],
+  },
+  // ---------------- AI ----------------
+  ai_co_ban: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: AI là gì', content: 'AI (trí tuệ nhân tạo) là công nghệ giúp máy tính hỗ trợ con người: trò chuyện, dịch, gợi ý, trả lời câu hỏi.' },
+      { step: 'understand', title: 'Hiểu về: AI quanh ta', content: 'AI có trong trợ lý ảo, gợi ý mua hàng, dịch thuật. AI rất hữu ích nhưng đôi khi trả lời sai, nên cần kiểm chứng thông tin quan trọng.' },
+      { step: 'practice', title: 'Thực hành: Hỏi AI một câu', content: 'Hãy thử hỏi một trợ lý AI một câu đơn giản và xem câu trả lời.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'AI có thể giúp trả lời câu hỏi, dịch, gợi ý.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'AI có thể giúp việc nào sau đây?', options: ['Giải thích một thủ tục bằng lời dễ hiểu', 'Đảm bảo luôn đúng 100% mọi lúc', 'Giữ hộ mật khẩu ngân hàng', 'Thay con cháu chăm sóc bạn'], answer: 0, xp: 10, mediaUrl: svgIcon('🤖', '#EDE9FE') },
+      { type: 'dung_sai', prompt: 'AI có thể trả lời sai, nên kiểm chứng thông tin quan trọng.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  ai_tim_kiem: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Tìm kiếm bằng AI', content: 'Bạn có thể dùng AI để tìm thông tin nhanh, có giải thích dễ hiểu thay vì đọc nhiều trang web.' },
+      { step: 'understand', title: 'Hiểu về: Cách hỏi tốt', content: 'Gõ hoặc nói câu hỏi cụ thể → AI trả lời. Hỏi càng rõ càng tốt. Thông tin quan trọng (sức khoẻ, pháp luật) nên kiểm chứng thêm nguồn chính thống.' },
+      { step: 'practice', title: 'Thực hành: Hỏi một thông tin', content: 'Hãy hỏi AI một thông tin đời thực (ví dụ lịch tiêm chủng) và xem kết quả.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Hỏi AI càng cụ thể thì câu trả lời càng sát ý.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Cách hỏi AI tốt nhất?', options: ['Hỏi rõ ràng, cụ thể điều mình cần', 'Hỏi cộc lốc một từ', 'Cung cấp mật khẩu để "AI hiểu hơn"', 'Bắt AI giữ bí mật ngân hàng'], answer: 0, xp: 10 },
+      { type: 'dung_sai', prompt: 'Thông tin quan trọng nên kiểm chứng thêm ở nguồn chính thống.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  ai_giong_noi: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Trợ lý giọng nói', content: 'Trợ lý giọng nói cho phép bạn ra lệnh bằng lời nói để gọi điện, nhắn tin, tra cứu mà không cần gõ.' },
+      { step: 'understand', title: 'Hiểu về: Cách dùng', content: 'Bật trợ lý (ví dụ nói "Ok Google") → nói yêu cầu rõ ràng → trợ lý thực hiện. Rất tiện cho người mắt kém hoặc ngại gõ chữ.' },
+      { step: 'practice', title: 'Thực hành: Ra lệnh bằng lời', content: 'Hãy thử ra lệnh bằng giọng nói, ví dụ "gọi cho con gái", và xem kết quả.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Trợ lý giọng nói giúp ra lệnh bằng lời mà không cần gõ.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Trợ lý giọng nói đặc biệt tiện cho ai?', options: ['Người mắt kém, ngại gõ chữ', 'Chỉ trẻ em mới dùng được', 'Chỉ dùng khi mất điện', 'Không dùng được tiếng Việt'], answer: 0, xp: 10, mediaUrl: svgIcon('🤖', '#EDE9FE') },
+      { type: 'dung_sai', prompt: 'Có thể nói "gọi cho con gái" để trợ lý tự gọi điện.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  ai_dich: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Dịch bằng AI', content: 'AI dịch giúp bạn dịch chữ hoặc giọng nói sang ngôn ngữ khác, thậm chí dịch cả ảnh có chữ.' },
+      { step: 'understand', title: 'Hiểu về: Cách dịch', content: 'Mở app dịch → gõ hoặc nói câu → chọn ngôn ngữ đích → nhận bản dịch. Bản dịch đôi khi chưa hoàn hảo, nên dùng câu đơn giản.' },
+      { step: 'practice', title: 'Thực hành: Dịch một câu', content: 'Hãy dịch một câu đơn giản sang tiếng Anh và chụp lại kết quả.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'AI có thể dịch chữ và cả giọng nói sang ngôn ngữ khác.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'App dịch có thể giúp gì khi gặp người nước ngoài?', options: ['Dịch câu nói để hai bên hiểu nhau', 'Tự động cho tiền', 'Thay bạn đi du lịch', 'Khoá điện thoại'], answer: 0, xp: 10 },
+      { type: 'dung_sai', prompt: 'Bản dịch của AI đôi khi chưa hoàn hảo, nên dùng câu đơn giản.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  ai_hinh_anh: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Tạo ảnh bằng AI', content: 'AI có thể vẽ ra hình ảnh dựa trên mô tả bằng lời của bạn.' },
+      { step: 'understand', title: 'Hiểu về: Cách tạo ảnh', content: 'Mở app tạo ảnh → gõ mô tả (ví dụ "thiệp chúc Tết có hoa mai") → AI vẽ ra. Có thể tải về, chia sẻ làm thiệp gửi người thân.' },
+      { step: 'practice', title: 'Thực hành: Tạo một ảnh', content: 'Hãy thử tạo một ảnh đơn giản bằng AI và chụp lại.' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'AI có thể vẽ ảnh dựa trên mô tả bằng lời của bạn.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Để AI tạo ảnh ưng ý, bạn nên?', options: ['Mô tả rõ điều mình muốn (cảnh, màu, dịp)', 'Im lặng không nói gì', 'Gửi mật khẩu cho AI', 'Yêu cầu AI chuyển tiền'], answer: 0, xp: 10, mediaUrl: svgIcon('🤖', '#EDE9FE') },
+      { type: 'dung_sai', prompt: 'Ảnh do AI tạo có thể dùng làm thiệp chúc mừng gửi người thân.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+    ],
+  },
+  ai_an_toan: {
+    lessons: [
+      { step: 'recognize', title: 'Nhận diện: Dùng AI an toàn', content: 'AI rất tiện nhưng cần dùng an toàn và bảo vệ thông tin của bạn.' },
+      { step: 'understand', title: 'Hiểu về: Nguyên tắc an toàn', content: 'KHÔNG cung cấp mật khẩu, OTP, số thẻ cho AI. Không tin tuyệt đối, kiểm chứng thông tin quan trọng. Cảnh giác ảnh/giọng nói giả do AI tạo dùng để lừa đảo.' },
+      { step: 'practice', title: 'Thực hành: Tự nhắc nguyên tắc', content: 'Hãy tự nhắc 3 điều không bao giờ chia sẻ với AI (mật khẩu, OTP, số thẻ).' },
+    ],
+    questions: [
+      { type: 'dung_sai', prompt: 'Không nên cung cấp mật khẩu, OTP cho bất kỳ AI nào.', options: ['Đúng', 'Sai'], answer: 0, xp: 10 },
+      { type: 'doan_hinh', prompt: 'Khi dùng AI, điều nào đúng?', options: ['Kiểm chứng thông tin quan trọng, không chia sẻ bí mật', 'Cho AI mọi mật khẩu để tiện', 'Tin 100% mọi câu trả lời', 'Gửi mã OTP cho AI'], answer: 0, xp: 10, mediaUrl: svgIcon('🛡️', '#DCFCE7') },
+      { type: 'chon_nhieu', prompt: 'KHÔNG nên cung cấp cho AI những gì?', options: ['Mật khẩu', 'Mã OTP ngân hàng', 'Số thẻ và mã phía sau thẻ', 'Câu hỏi về cách nấu ăn'], answer: [0, 1, 2], xp: 15 },
+    ],
+  },
+};
+
+// Câu hỏi BỔ SUNG (mỗi kỹ năng template +1 câu) — tăng số lượng + thêm dạng game tương tác
+// (kéo-thả cho kỹ năng quy trình, ghép-cặp cho kỹ năng khái niệm).
+const EXTRA_MORE: Record<string, QDef[]> = {
+  // Cuộc sống
+  smartphone: [{ type: 'doan_hinh', prompt: 'Màn hình tối khi không dùng, để bật sáng lại bạn?', options: ['Bấm nút nguồn một lần', 'Tháo pin ra', 'Bắt buộc cắm sạc', 'Gọi thợ sửa'], answer: 0, xp: 10 }],
+  wifi: [{ type: 'keo_tha', prompt: 'Sắp đúng thứ tự các bước kết nối Wifi:', options: ['Mở Cài đặt', 'Bật Wifi', 'Chọn tên mạng nhà bạn', 'Nhập mật khẩu và Kết nối'], answer: [0, 1, 2, 3], xp: 15 }],
+  bluetooth: [{ type: 'doan_hinh', prompt: 'Tai nghe Bluetooth không kết nối được, nên kiểm tra?', options: ['Đã bật Bluetooth trên cả hai thiết bị chưa', 'Còn tiền trong tài khoản không', 'Đã nạp 4G chưa', 'Trời có mưa không'], answer: 0, xp: 10 }],
+  camera: [{ type: 'doan_hinh', prompt: 'Ảnh chụp bị mờ, bạn nên?', options: ['Giữ điện thoại chắc tay rồi chụp lại', 'Lau màn hình bằng xăng', 'Tăng âm lượng', 'Khởi động lại nhà mạng'], answer: 0, xp: 10 }],
+  usb: [{ type: 'chon_nhieu', prompt: 'USB dùng để làm gì?', options: ['Lưu ảnh, tài liệu', 'Mang dữ liệu giữa các máy', 'Sao lưu phòng khi mất', 'Gọi điện thoại'], answer: [0, 1, 2], xp: 15 }],
+  danh_ba: [{ type: 'doan_hinh', prompt: 'Lưu nhầm số, muốn sửa lại bạn?', options: ['Mở liên hệ đó, chọn Sửa, nhập lại số', 'Xoá toàn bộ danh bạ', 'Mua điện thoại mới', 'Gọi tổng đài'], answer: 0, xp: 10 }],
+  tin_nhan: [{ type: 'chon_nhieu', prompt: 'Dấu hiệu một tin nhắn lừa đảo?', options: ['Báo trúng thưởng bất ngờ', 'Kèm link lạ hối thúc bấm', 'Xin OTP/mật khẩu', 'Lời hỏi thăm của con cháu'], answer: [0, 1, 2], xp: 15 }],
+  ban_phim: [{ type: 'doan_hinh', prompt: 'Gõ "banj" theo kiểu Telex sẽ ra chữ?', options: ['bạn', 'ban', 'bàn', 'bản'], answer: 0, xp: 10 }],
+  mat_khau_manh: [{ type: 'ghep_cap', prompt: 'Ghép mật khẩu với mức độ an toàn:', options: { left: ['Bmt@2026!', '123456'], right: ['Mạnh, khó đoán', 'Yếu, dễ bị đoán'] }, answer: [0, 1], xp: 15 }],
+  '2fa': [{ type: 'doan_hinh', prompt: 'Bật xác thực 2 lớp ở đâu?', options: ['Phần Cài đặt bảo mật của tài khoản', 'Phần âm lượng', 'Phần danh bạ', 'Phần máy ảnh'], answer: 0, xp: 10 }],
+  ma_doc: [{ type: 'doan_hinh', prompt: 'Máy chạy chậm, hiện quảng cáo lạ liên tục, có thể do?', options: ['Đã lỡ cài phần mềm độc hại', 'Pin đầy', 'Wifi mạnh', 'Màn hình sáng'], answer: 0, xp: 10 }],
+  link_gia: [{ type: 'chon_nhieu', prompt: 'Cách kiểm tra một đường link có an toàn không?', options: ['Xem địa chỉ web có đúng chính tả trang thật', 'Hỏi người thân nếu nghi ngờ', 'Không nhập mật khẩu/OTP vào trang lạ', 'Bấm đại cho nhanh'], answer: [0, 1, 2], xp: 15 }],
+  // Đi chợ
+  vi_dien_tu: [{ type: 'keo_tha', prompt: 'Sắp đúng thứ tự trả tiền bằng ví điện tử:', options: ['Mở ví điện tử', 'Quét mã QR của người bán', 'Kiểm tra số tiền và người nhận', 'Xác nhận thanh toán'], answer: [0, 1, 2, 3], xp: 15 }],
+  mua_online: [{ type: 'doan_hinh', prompt: 'Khi đặt hàng nên ưu tiên hình thức thanh toán nào?', options: ['Thanh toán khi nhận hàng (COD)', 'Chuyển hết tiền trước cho shop lạ', 'Cho số thẻ ngân hàng', 'Đọc OTP cho shop'], answer: 0, xp: 10 }],
+  so_sanh_gia: [{ type: 'chon_nhieu', prompt: 'Để chọn mua khôn ngoan, nên xem gì?', options: ['Giá ở vài nơi', 'Đánh giá sao và bình luận', 'Uy tín của shop', 'Màu nền của ứng dụng'], answer: [0, 1, 2], xp: 15 }],
+  ma_giam_gia: [{ type: 'doan_hinh', prompt: 'Mã giảm giá không dùng được, thường vì?', options: ['Đơn chưa đủ điều kiện hoặc mã đã hết hạn', 'Điện thoại hết pin', 'Trời mưa', 'Wifi yếu'], answer: 0, xp: 10 }],
+  giao_hang: [{ type: 'keo_tha', prompt: 'Sắp đúng thứ tự nhận hàng an toàn:', options: ['Xem thông báo đơn đang giao', 'Nhận hàng từ người giao', 'Kiểm tra hàng đúng không', 'Trả tiền khi nhận (COD)'], answer: [0, 1, 2, 3], xp: 15 }],
+  hoa_don_dt: [{ type: 'doan_hinh', prompt: 'Cần tìm lại hoá đơn đã mua, bạn xem ở?', options: ['Email hoặc mục Đơn hàng trong app', 'Loa phường', 'Hộp thư báo giấy', 'Tủ lạnh'], answer: 0, xp: 10 }],
+  // Ngân hàng
+  pos: [{ type: 'keo_tha', prompt: 'Sắp đúng thứ tự quẹt thẻ POS:', options: ['Đưa thẻ quẹt hoặc chạm vào máy', 'Nhập mã PIN và che tay', 'Chờ máy báo thành công', 'Lấy lại thẻ và giữ hoá đơn'], answer: [0, 1, 2, 3], xp: 15 }],
+  mobile_banking: [{ type: 'doan_hinh', prompt: 'Nhận tin "app ngân hàng cần nâng cấp, bấm link", bạn?', options: ['Không bấm, chỉ cập nhật qua CH Play/App Store', 'Bấm link và đăng nhập', 'Nhập OTP vào trang đó', 'Gửi mật khẩu cho người gửi'], answer: 0, xp: 10 }],
+  chuyen_khoan: [{ type: 'keo_tha', prompt: 'Sắp đúng thứ tự các bước chuyển khoản:', options: ['Chọn Chuyển tiền', 'Nhập số tài khoản và ngân hàng', 'Kiểm tra đúng tên người nhận', 'Nhập số tiền và xác nhận OTP'], answer: [0, 1, 2, 3], xp: 15 }],
+  sao_ke: [{ type: 'doan_hinh', prompt: 'Muốn biết tháng này tiêu bao nhiêu, bạn xem?', options: ['Lịch sử giao dịch / sao kê', 'Danh bạ', 'Máy ảnh', 'Cài đặt Wifi'], answer: 0, xp: 10 }],
+  khoa_the: [{ type: 'keo_tha', prompt: 'Sắp đúng thứ tự xử lý khi mất thẻ:', options: ['Phát hiện mất thẻ', 'Mở app ngân hàng hoặc gọi tổng đài', 'Chọn Khoá thẻ', 'Báo ngân hàng làm thẻ mới'], answer: [0, 1, 2, 3], xp: 15 }],
+  tiet_kiem_online: [{ type: 'doan_hinh', prompt: 'Trước khi gửi tiết kiệm online, nên so sánh?', options: ['Lãi suất các kỳ hạn', 'Màu sắc app', 'Số người dùng app', 'Thời tiết'], answer: 0, xp: 10 }],
+  // Bệnh viện
+  vssid: [{ type: 'ghep_cap', prompt: 'Ghép mỗi thứ với mô tả đúng:', options: { left: ['VssID', 'Thẻ BHYT điện tử'], right: ['App bảo hiểm xã hội số', 'Dùng khi đi khám bệnh'] }, answer: [0, 1], xp: 15 }],
+  dat_lich_kham: [{ type: 'keo_tha', prompt: 'Sắp đúng thứ tự đặt lịch khám online:', options: ['Chọn bệnh viện', 'Chọn khoa, ngày và giờ', 'Điền thông tin cá nhân', 'Xác nhận đặt lịch'], answer: [0, 1, 2, 3], xp: 15 }],
+  ho_so_suc_khoe: [{ type: 'doan_hinh', prompt: 'Hồ sơ sức khoẻ điện tử giúp ích khi nào?', options: ['Đi khám, bác sĩ xem được tiền sử bệnh', 'Vay tiền ngân hàng', 'Mở khoá điện thoại', 'Quét QR trả tiền'], answer: 0, xp: 10 }],
+  tra_cuu_thuoc: [{ type: 'chon_nhieu', prompt: 'Nguồn tin cậy để tra thông tin thuốc?', options: ['Cơ sở y tế', 'Dược sĩ', 'Trang chính thống của bệnh viện', 'Lời mách của người lạ trên mạng'], answer: [0, 1, 2], xp: 15 }],
+  tu_van_tu_xa: [{ type: 'doan_hinh', prompt: 'Trước buổi tư vấn y tế từ xa, nên chuẩn bị?', options: ['Mạng tốt và ghi sẵn triệu chứng', 'Mật khẩu ngân hàng', 'Mã OTP', 'Tiền mặt cho người lạ'], answer: 0, xp: 10 }],
+  lay_so_kiosk: [{ type: 'keo_tha', prompt: 'Sắp đúng thứ tự lấy số khám ở kiosk:', options: ['Chạm vào màn hình kiosk', 'Quét thẻ BHYT/CCCD', 'Lấy phiếu số', 'Ngồi chờ gọi số'], answer: [0, 1, 2, 3], xp: 15 }],
+  // Dịch vụ công
+  dvc_quocgia: [{ type: 'keo_tha', prompt: 'Sắp đúng thứ tự làm thủ tục công online:', options: ['Đăng nhập bằng VNeID', 'Chọn thủ tục cần làm', 'Điền hồ sơ và đính kèm giấy tờ', 'Nộp và theo dõi kết quả'], answer: [0, 1, 2, 3], xp: 15 }],
+  cu_tru_dt: [{ type: 'doan_hinh', prompt: 'Đăng ký tạm trú nay làm ở đâu cho tiện?', options: ['Online qua Cổng dịch vụ công/VNeID', 'Phải đến trụ sở lúc nửa đêm', 'Nhắn cho số lạ', 'Đăng lên Facebook'], answer: 0, xp: 10 }],
+  chu_ky_so: [{ type: 'doan_hinh', prompt: 'Chữ ký số dùng để làm gì?', options: ['Ký hợp đồng, hồ sơ điện tử có giá trị pháp lý', 'Mở khoá điện thoại', 'Quét QR trả tiền', 'Gọi video'], answer: 0, xp: 10 }],
+  nop_phi_online: [{ type: 'keo_tha', prompt: 'Sắp đúng thứ tự nộp phí online:', options: ['Vào Cổng dịch vụ công', 'Chọn thủ tục cần nộp phí', 'Thanh toán qua ngân hàng/ví', 'Giữ biên lai điện tử'], answer: [0, 1, 2, 3], xp: 15 }],
+  phan_anh: [{ type: 'doan_hinh', prompt: 'Để phản ánh hiệu quả, nên kèm theo?', options: ['Mô tả rõ và ảnh/bằng chứng', 'Lời lẽ xúc phạm', 'Mật khẩu cá nhân', 'Số thẻ ngân hàng'], answer: 0, xp: 10 }],
+  bao_ve_ttcn: [{ type: 'ghep_cap', prompt: 'Ghép thông tin với cách xử lý đúng:', options: { left: ['Mã OTP', 'Tên thường gọi'], right: ['Tuyệt đối giữ bí mật', 'Có thể nói bình thường'] }, answer: [0, 1], xp: 15 }],
+  // AI
+  ai_co_ban: [{ type: 'ghep_cap', prompt: 'Ghép công cụ AI với công dụng:', options: { left: ['Trợ lý giọng nói', 'App dịch'], right: ['Ra lệnh bằng lời nói', 'Dịch sang ngôn ngữ khác'] }, answer: [0, 1], xp: 15 }],
+  ai_tim_kiem: [{ type: 'doan_hinh', prompt: 'Hỏi AI về liều thuốc cho người bệnh, bạn nên?', options: ['Tham khảo nhưng vẫn hỏi bác sĩ cho chắc', 'Tin tuyệt đối rồi tự dùng', 'Bỏ qua lời bác sĩ', 'Chia sẻ đơn cho mọi người'], answer: 0, xp: 10 }],
+  ai_giong_noi: [{ type: 'doan_hinh', prompt: 'Để trợ lý giọng nói nghe rõ, bạn nên nói?', options: ['Rõ ràng, ở nơi yên tĩnh', 'Thì thầm thật nhỏ', 'Hét thật to giữa chợ ồn', 'Nói bằng tiếng nước ngoài'], answer: 0, xp: 10 }],
+  ai_dich: [{ type: 'doan_hinh', prompt: 'Bản dịch của AI nghe lạ, bạn nên?', options: ['Dùng câu đơn giản, kiểm tra lại ý chính', 'Tin tuyệt đối dù sai', 'Bỏ điện thoại đi', 'Gọi cho ngân hàng'], answer: 0, xp: 10 }],
+  ai_hinh_anh: [{ type: 'chon_nhieu', prompt: 'Ảnh do AI tạo có thể dùng để?', options: ['Làm thiệp chúc mừng', 'Trang trí lời chúc gửi người thân', 'Lưu làm kỷ niệm', 'Thay giấy tờ tuỳ thân'], answer: [0, 1, 2], xp: 15 }],
+  ai_an_toan: [{ type: 'doan_hinh', prompt: 'Nhận cuộc gọi video giống người thân xin chuyển tiền gấp, bạn?', options: ['Cảnh giác giả mạo bằng AI, gọi lại số quen để xác minh', 'Chuyển tiền ngay', 'Đọc OTP cho họ', 'Làm theo không cần hỏi'], answer: 0, xp: 10 }],
+};
+
 const SKILLS: SkillDef[] = [
   // Cuộc sống hằng ngày
   { code: 'smartphone', name: 'Dùng điện thoại thông minh', world: 'cuoc_song', category: 'cong_nghe', difficulty: 1 },
@@ -369,7 +937,7 @@ async function main() {
   for (const s of SKILLS) {
     const worldId = worldMap.get(s.world)!;
     const worldName = WORLDS.find((w) => w.code === s.world)?.name ?? '';
-    const featured = FEATURED[s.code];
+    const featured = FEATURED[s.code] ?? EXTRA[s.code];
     const xpReward = s.xp ?? 20 + s.difficulty * 10;
 
     const skill = await prisma.skill.upsert({
@@ -396,7 +964,10 @@ async function main() {
         data: { skillId: skill.id, step: lessons[i].step, title: lessons[i].title, content: lessons[i].content, sortOrder: i },
       });
     }
-    const questions = featured?.questions ?? defaultQuestions(s);
+    const questions = [
+      ...(featured?.questions ?? defaultQuestions(s)),
+      ...(EXTRA_MORE[s.code] ?? []),
+    ];
     for (const q of questions) {
       await prisma.question.create({
         data: {
