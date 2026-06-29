@@ -66,7 +66,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="flex items-center gap-3 rounded-2xl border border-honey-200 bg-white px-4 py-3 text-lg font-semibold shadow-lg dark:bg-slate-800"
+            className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-lg font-semibold shadow-lg dark:border-slate-700 dark:bg-slate-800"
           >
             <span className="text-2xl">{t.icon}</span>
             <span>{t.text}</span>

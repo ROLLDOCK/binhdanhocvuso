@@ -22,7 +22,7 @@ export default function Journey() {
         <Link
           key={w.id}
           to={`/world/${w.code}`}
-          className="flex items-center gap-4 rounded-3xl border border-honey-100 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-slate-700 dark:bg-slate-800"
+          className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-slate-700 dark:bg-slate-800"
         >
           <span className="text-5xl">{w.icon}</span>
           <div className="flex-1">

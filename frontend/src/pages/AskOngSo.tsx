@@ -92,8 +92,8 @@ export default function AskOngSo() {
             <div
               className={
                 m.role === 'user'
-                  ? 'max-w-[85%] rounded-3xl rounded-br-sm bg-brand-500 px-4 py-3 text-lg text-white'
-                  : 'max-w-[85%] rounded-3xl rounded-bl-sm border border-honey-200 bg-white px-4 py-3 text-lg dark:bg-slate-800'
+                  ? 'max-w-[85%] rounded-2xl rounded-br-sm bg-brand-500 px-4 py-3 text-lg text-white'
+                  : 'max-w-[85%] rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-4 py-3 text-lg dark:border-slate-700 dark:bg-slate-800'
               }
             >
               {m.content || (streaming && i === messages.length - 1 ? 'Ong Số đang nghĩ…' : '')}
@@ -118,7 +118,7 @@ export default function AskOngSo() {
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && send(input)}
           placeholder="Nhập câu hỏi..."
-          className="flex-1 rounded-2xl border-2 border-honey-200 bg-white px-4 py-3 text-lg outline-none focus:border-honey-500 dark:bg-slate-800 dark:border-slate-600"
+          className="flex-1 rounded-xl border-2 border-slate-300 bg-white px-4 py-3 text-lg outline-none focus:border-honey-500 dark:bg-slate-800 dark:border-slate-600"
         />
         <Button size="icon" disabled={streaming} onClick={() => send(input)} aria-label="Gửi">
           <Send className="h-6 w-6" />

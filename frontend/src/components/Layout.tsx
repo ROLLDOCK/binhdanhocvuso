@@ -21,7 +21,7 @@ export function Layout() {
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col bg-honey-50 dark:bg-slate-950">
       {/* Header */}
-      <header className="sticky top-0 z-40 flex items-center justify-between gap-2 bg-gradient-to-r from-honey-500 to-honey-600 px-4 py-3 text-white shadow-md">
+      <header className="sticky top-0 z-40 flex items-center justify-between gap-2 bg-honey-600 px-4 py-3 text-white shadow-sm">
         <Link to="/profile" className="flex items-center gap-2">
           <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/25 text-2xl">🐝</div>
           <div className="leading-tight">
@@ -61,7 +61,7 @@ export function Layout() {
       <EmergencyButton />
 
       {/* Bottom nav */}
-      <nav className="fixed bottom-0 left-1/2 z-40 flex w-full max-w-md -translate-x-1/2 justify-around border-t border-honey-100 bg-white px-2 py-2 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] dark:border-slate-700 dark:bg-slate-900">
+      <nav className="fixed bottom-0 left-1/2 z-40 flex w-full max-w-md -translate-x-1/2 justify-around border-t border-slate-200 bg-white px-2 py-2 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] dark:border-slate-700 dark:bg-slate-900">
         {navItems.map((n) => (
           <NavLink
             key={n.to}
@@ -69,7 +69,7 @@ export function Layout() {
             end={n.end}
             className={({ isActive }) =>
               cn(
-                'flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-sm font-semibold',
+                'flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-sm font-semibold',
                 isActive ? 'text-honey-700' : 'text-slate-500',
               )
             }

@@ -44,7 +44,7 @@ export default function Login() {
   };
 
   const inputCls =
-    'w-full rounded-2xl border-2 border-honey-200 bg-white px-4 py-4 text-xl outline-none focus:border-honey-500 dark:bg-slate-800 dark:border-slate-600';
+    'w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-4 text-xl outline-none focus:border-honey-500 dark:bg-slate-800 dark:border-slate-600';
 
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-5 px-6 py-10">

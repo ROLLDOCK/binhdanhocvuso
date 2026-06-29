@@ -51,7 +51,7 @@ export default function Library() {
       </div>
 
       {/* Tìm kiếm */}
-      <div className="flex items-center gap-2 rounded-2xl border-2 border-honey-200 bg-white px-4 py-3 dark:bg-slate-800">
+      <div className="flex items-center gap-2 rounded-xl border-2 border-slate-300 bg-white px-4 py-3 dark:border-slate-600 dark:bg-slate-800">
         <Search className="h-5 w-5 shrink-0 text-slate-400" />
         <input
           value={q}
@@ -75,7 +75,7 @@ export default function Library() {
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {filtered.map((m) => (
-            <div key={m.id} className="flex flex-col items-center gap-2 rounded-3xl border border-honey-100 bg-white p-3 text-center shadow-sm dark:border-slate-700 dark:bg-slate-800">
+            <div key={m.id} className="flex flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white p-3 text-center shadow-sm dark:border-slate-700 dark:bg-slate-800">
               {m.type === 'video' ? (
                 <a href={m.url} target="_blank" rel="noreferrer" className="relative">
                   <img src={m.thumbUrl ?? m.url} alt={m.alt ?? m.title} className="h-24 w-24 rounded-2xl object-cover" />

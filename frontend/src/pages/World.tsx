@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Sprout } from 'lucide-react';
 import api from '@/lib/api';
 import { SkillCard, type SkillCardData } from '@/components/SkillCard';
 import { Spinner } from '@/components/ui/spinner';
@@ -29,7 +29,7 @@ export default function World() {
       <h1 className="text-2xl font-extrabold">{skills[0]?.worldName ?? 'Kỹ năng'}</h1>
       {skills.length === 0 ? (
         <div className="mt-6 flex flex-col items-center gap-3 text-center text-slate-500">
-          <span className="text-5xl">🌱</span>
+          <Sprout className="h-12 w-12 text-honey-500" />
           <p className="text-lg">Thế giới này chưa có kỹ năng. Hãy quay lại sau nhé!</p>
           <Link to="/journey" className="font-bold text-honey-700">← Chọn thế giới khác</Link>
         </div>

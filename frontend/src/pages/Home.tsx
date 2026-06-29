@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MessageCircleHeart, ShieldAlert, Trophy, Award, ArrowRight, Library as LibraryIcon } from 'lucide-react';
+import { MessageCircleHeart, ShieldAlert, Trophy, Award, ArrowRight, Library as LibraryIcon, BookOpen } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { OngSo } from '@/components/OngSo';
@@ -57,12 +58,14 @@ export default function Home() {
       <OngSo message={`Xin chào ${user?.fullName ?? 'bạn'}! Hôm nay mình học gì nào?`} />
 
       {challenge && (
-        <Card className="bg-gradient-to-br from-honey-400 to-honey-500 text-white">
+        <Card className="border-honey-200 bg-honey-500 text-white">
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold uppercase opacity-90">⭐ Thử thách hôm nay</p>
             <span className="rounded-full bg-white/25 px-2 py-0.5 text-sm font-bold">⏳ Còn {remain.h} giờ {remain.m} phút</span>
           </div>
-          <p className="mt-1 text-2xl font-extrabold">{challenge.icon ?? '📘'} {challenge.name}</p>
+          <p className="mt-1 flex items-center gap-2 text-2xl font-extrabold">
+            {challenge.icon ?? <BookOpen className="h-7 w-7" />} {challenge.name}
+          </p>
           <p className="opacity-90">
             {isDaily
               ? `Hoàn thành nhận +${Math.round(challenge.xpReward * 1.5)} điểm (thưởng x1.5! 🎉)`
@@ -84,7 +87,7 @@ export default function Home() {
             <Link
               key={w.id}
               to={`/world/${w.code}`}
-              className="flex min-w-28 flex-col items-center gap-1 rounded-3xl border border-honey-100 bg-white p-4 text-center shadow-sm dark:border-slate-700 dark:bg-slate-800"
+              className="flex min-w-28 flex-col items-center gap-1 rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-sm dark:border-slate-700 dark:bg-slate-800"
             >
               <span className="text-4xl">{w.icon}</span>
               <span className="text-sm font-bold leading-tight">{w.name}</span>
@@ -95,20 +98,20 @@ export default function Home() {
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <QuickAction to="/ong-so" icon={<MessageCircleHeart className="h-8 w-8" />} label="Hỏi Ong Số" color="bg-brand-500" />
-        <QuickAction to="/kiem-tra-lua-dao" icon={<ShieldAlert className="h-8 w-8" />} label="Kiểm tra lừa đảo" color="bg-red-500" />
-        <QuickAction to="/leaderboard" icon={<Trophy className="h-8 w-8" />} label="Bảng xếp hạng" color="bg-amber-500" />
-        <QuickAction to="/badges" icon={<Award className="h-8 w-8" />} label="Huy hiệu của tôi" color="bg-purple-500" />
-        <QuickAction to="/thu-vien" icon={<LibraryIcon className="h-8 w-8" />} label="Thư viện" color="bg-emerald-500" />
+        <QuickAction to="/ong-so" icon={<MessageCircleHeart className="h-8 w-8" />} label="Hỏi Ong Số" tone="bg-brand-50 text-brand-600" />
+        <QuickAction to="/kiem-tra-lua-dao" icon={<ShieldAlert className="h-8 w-8" />} label="Kiểm tra lừa đảo" tone="bg-red-50 text-red-600" />
+        <QuickAction to="/leaderboard" icon={<Trophy className="h-8 w-8" />} label="Bảng xếp hạng" tone="bg-honey-100 text-honey-700" />
+        <QuickAction to="/badges" icon={<Award className="h-8 w-8" />} label="Huy hiệu của tôi" tone="bg-honey-100 text-honey-700" />
+        <QuickAction to="/thu-vien" icon={<LibraryIcon className="h-8 w-8" />} label="Thư viện" tone="bg-brand-50 text-brand-600" />
       </div>
     </div>
   );
 }
 
-function QuickAction({ to, icon, label, color }: { to: string; icon: React.ReactNode; label: string; color: string }) {
+function QuickAction({ to, icon, label, tone }: { to: string; icon: React.ReactNode; label: string; tone: string }) {
   return (
-    <Link to={to} className="flex flex-col items-center gap-2 rounded-3xl bg-white p-5 text-center shadow-sm dark:bg-slate-800">
-      <span className={`flex h-14 w-14 items-center justify-center rounded-2xl text-white ${color}`}>{icon}</span>
+    <Link to={to} className="flex flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm dark:border-slate-700 dark:bg-slate-800">
+      <span className={cn('flex h-14 w-14 items-center justify-center rounded-xl', tone)}>{icon}</span>
       <span className="font-bold leading-tight">{label}</span>
     </Link>
   );

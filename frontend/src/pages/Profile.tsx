@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip } from 'recharts';
-import { Flame, Trophy, BookCheck, Clock } from 'lucide-react';
+import { Flame, Trophy, BookCheck, Clock, User, Award, Medal } from 'lucide-react';
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { Card } from '@/components/ui/card';
@@ -37,7 +37,7 @@ export default function Profile() {
   return (
     <div className="flex flex-col gap-4">
       <Card className="text-center">
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-honey-100 text-4xl dark:bg-slate-700">🧑</div>
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-honey-100 dark:bg-slate-700"><User className="h-10 w-10 text-honey-700 dark:text-honey-300" /></div>
         <h1 className="mt-2 text-2xl font-extrabold">{user?.fullName}</h1>
         <p className="text-lg text-slate-500">{user?.commune?.name ?? 'Công dân số'}</p>
         <p className="mt-1 inline-block rounded-full bg-honey-500 px-4 py-1 text-lg font-bold text-white">{user?.level?.name}</p>
@@ -85,10 +85,16 @@ export default function Profile() {
         </Card>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
-        <Link to="/badges" className="rounded-2xl bg-purple-500 p-4 text-center font-bold text-white">🏅 {progress.badges} huy hiệu</Link>
-        <Link to="/cong-trang" className="rounded-2xl bg-emerald-500 p-4 text-center font-bold text-white">🎖️ Công trạng</Link>
-        <Link to="/leaderboard" className="rounded-2xl bg-amber-500 p-4 text-center font-bold text-white">🏆 Bảng xếp hạng</Link>
+      <div className="grid grid-cols-3 gap-3">
+        <Link to="/badges" className="flex flex-col items-center gap-1 rounded-2xl border border-slate-200 bg-white p-4 text-center font-bold shadow-sm dark:border-slate-700 dark:bg-slate-800">
+          <Award className="h-7 w-7 text-honey-600" /> {progress.badges} huy hiệu
+        </Link>
+        <Link to="/cong-trang" className="flex flex-col items-center gap-1 rounded-2xl border border-slate-200 bg-white p-4 text-center font-bold shadow-sm dark:border-slate-700 dark:bg-slate-800">
+          <Medal className="h-7 w-7 text-honey-600" /> Công trạng
+        </Link>
+        <Link to="/leaderboard" className="flex flex-col items-center gap-1 rounded-2xl border border-slate-200 bg-white p-4 text-center font-bold shadow-sm dark:border-slate-700 dark:bg-slate-800">
+          <Trophy className="h-7 w-7 text-honey-600" /> Xếp hạng
+        </Link>
       </div>
 
       <h2 className="mt-2 text-lg font-bold text-slate-600 dark:text-slate-300">Cài đặt hỗ trợ</h2>

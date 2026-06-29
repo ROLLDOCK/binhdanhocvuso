@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '@/lib/api';
+import { Award } from 'lucide-react';
 import { BadgeCard } from '@/components/BadgeCard';
 import { Spinner } from '@/components/ui/spinner';
 
@@ -34,8 +35,8 @@ export default function Badges() {
           </div>
         </>
       ) : (
-        <div className="flex flex-col items-center gap-2 rounded-3xl bg-honey-50 p-6 text-center dark:bg-slate-800">
-          <span className="text-5xl">🏅</span>
+        <div className="flex flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white p-6 text-center dark:border-slate-700 dark:bg-slate-800">
+          <Award className="h-12 w-12 text-honey-500" />
           <p className="text-lg font-semibold">Bạn chưa có huy hiệu nào.</p>
           <p className="text-slate-500">Hoàn thành kỹ năng để mở khóa huy hiệu đầu tiên!</p>
         </div>

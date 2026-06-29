@@ -2,8 +2,8 @@ import { motion } from 'motion/react';
 import { cn } from '@/lib/utils';
 
 /**
- * Mascot "Ong Số" — phiên bản động bằng motion (bay nhẹ, vẫy cánh).
- * Có thể thay bằng Lottie sau: đặt file JSON và dùng <Lottie animationData=.../>.
+ * Mascot "Ong Số". Tĩnh (không bay/xoay vô hạn) cho cảm giác chuyên nghiệp, đỡ phân tán;
+ * chỉ bong bóng lời thoại fade-in nhẹ khi xuất hiện.
  */
 export function OngSo({
   size = 96,
@@ -16,20 +16,19 @@ export function OngSo({
 }) {
   return (
     <div className={cn('flex items-end gap-3', className)}>
-      <motion.div
-        animate={{ y: [0, -8, 0], rotate: [-3, 3, -3] }}
-        transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+      <span
         style={{ fontSize: size }}
         aria-hidden
-        className="select-none leading-none drop-shadow"
+        className="select-none leading-none drop-shadow-sm"
       >
         🐝
-      </motion.div>
+      </span>
       {message && (
         <motion.div
-          initial={{ opacity: 0, scale: 0.9, y: 6 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          className="relative max-w-xs rounded-2xl rounded-bl-sm border border-honey-200 bg-white px-4 py-3 text-lg font-medium text-slate-700 shadow dark:bg-slate-800 dark:text-slate-100"
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25 }}
+          className="relative max-w-xs rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-4 py-3 text-lg font-medium text-slate-700 shadow-sm dark:bg-slate-800 dark:text-slate-100"
         >
           {message}
         </motion.div>

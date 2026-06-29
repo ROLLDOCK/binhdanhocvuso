@@ -24,8 +24,9 @@ html {
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background: var(--color-honey-50);
+  background: #f8fafc; /* slate-50 trung tính, nhã hơn nền vàng */
   color: #1e293b;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 

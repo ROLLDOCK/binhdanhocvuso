@@ -65,7 +65,7 @@ export default function AntiScam() {
         onChange={(e) => setText(e.target.value)}
         rows={5}
         placeholder="Dán nội dung tin nhắn nghi ngờ vào đây..."
-        className="w-full rounded-2xl border-2 border-honey-200 bg-white px-4 py-3 text-lg outline-none focus:border-honey-500 dark:bg-slate-800 dark:border-slate-600"
+        className="w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-3 text-lg outline-none focus:border-honey-500 dark:bg-slate-800 dark:border-slate-600"
       />
       {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-red-600">{error}</p>}
 
