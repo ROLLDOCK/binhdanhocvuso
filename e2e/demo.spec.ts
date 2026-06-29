@@ -45,9 +45,15 @@ test('Luồng demo: học kỹ năng QR, trả lời câu hỏi, cho nợ thực
   await page.getByRole('button', { name: /Trả lời .* câu hỏi/ }).click();
   await expect(page.getByText(/Câu 1\//)).toBeVisible();
 
-  // Trả lời lần lượt: chọn đáp án đầu tiên, đợi phản hồi, sang câu kế (QR toàn câu trắc nghiệm)
-  for (let i = 0; i < 8; i++) {
+  // Trả lời lần lượt. QR có cả câu trắc nghiệm (chọn 1 → tự chấm) lẫn "chọn nhiều"
+  // (chọn rồi phải bấm "Kiểm tra"). Xử lý cả hai trường hợp.
+  for (let i = 0; i < 10; i++) {
+    await page.getByTestId('opt').first().waitFor({ state: 'visible' });
     await page.getByTestId('opt').first().click();
+    // Câu "chọn nhiều" cần bấm Kiểm tra; câu trắc nghiệm thì không có nút này.
+    // exact:true để không khớp nhầm đáp án có chữ "Kiểm tra" (vd "Kiểm tra đúng tên người nhận").
+    const kiemTra = page.getByRole('button', { name: 'Kiểm tra', exact: true });
+    if (await kiemTra.isVisible().catch(() => false)) await kiemTra.click();
     const next = page.getByRole('button', { name: /Câu tiếp theo|Hoàn thành/ });
     await next.waitFor({ state: 'visible' });
     const label = await next.textContent();
