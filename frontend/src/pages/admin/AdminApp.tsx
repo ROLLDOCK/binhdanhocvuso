@@ -17,7 +17,7 @@ function useAdminApi(token: string | null): AxiosInstance {
   );
 }
 
-const inputCls = 'w-full rounded-xl border-2 border-honey-200 px-3 py-2 text-base outline-none focus:border-honey-500';
+const inputCls = 'w-full rounded-xl border-2 border-slate-300 px-3 py-2 text-base outline-none focus:border-honey-500';
 const btn = 'rounded-xl px-3 py-2 font-semibold';
 
 export default function AdminApp() {
@@ -102,7 +102,7 @@ function Overview({ api }: { api: AxiosInstance }) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {Object.entries(data.counts).map(([k, v]) => (
-        <div key={k} className="rounded-2xl border border-honey-100 bg-white p-4 text-center">
+        <div key={k} className="rounded-2xl border border-slate-200 bg-white p-4 text-center">
           <p className="text-3xl font-extrabold text-honey-600">{String(v)}</p>
           <p className="text-sm capitalize text-slate-500">{k}</p>
         </div>
@@ -142,7 +142,7 @@ function SkillsManager({ api }: { api: AxiosInstance }) {
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <div className="flex flex-col gap-3">
-        <form onSubmit={create} className="rounded-2xl border border-honey-100 bg-white p-3">
+        <form onSubmit={create} className="rounded-2xl border border-slate-200 bg-white p-3">
           <p className="mb-2 font-bold">+ Tạo kỹ năng</p>
           <div className="grid grid-cols-2 gap-2">
             <input className={inputCls} placeholder="Mã (vd: qr2)" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} required />
@@ -161,10 +161,10 @@ function SkillsManager({ api }: { api: AxiosInstance }) {
           <button className={`${btn} mt-2 w-full bg-honey-500 text-white`}>Tạo</button>
         </form>
 
-        <div className="max-h-[55vh] overflow-y-auto rounded-2xl border border-honey-100 bg-white p-3">
+        <div className="max-h-[55vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3">
           <p className="mb-2 font-bold">Kỹ năng ({skills.length})</p>
           {skills.map((s) => (
-            <div key={s.id} className={`flex items-center justify-between rounded-xl px-3 py-2 ${sel === s.id ? 'bg-honey-100' : 'hover:bg-honey-50'}`}>
+            <div key={s.id} className={`flex items-center justify-between rounded-xl px-3 py-2 ${sel === s.id ? 'bg-honey-100' : 'hover:bg-slate-50'}`}>
               <button onClick={() => setSel(s.id)} className="flex-1 text-left font-medium">{s.name} <span className="text-xs text-slate-400">· {s.world?.name}</span></button>
               <button onClick={() => remove(s.id)} className="text-red-500">✕</button>
             </div>
@@ -172,7 +172,7 @@ function SkillsManager({ api }: { api: AxiosInstance }) {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-honey-100 bg-white p-3">
+      <div className="rounded-2xl border border-slate-200 bg-white p-3">
         {!sel ? <p className="text-slate-400">Chọn kỹ năng để quản lý bài học & câu hỏi.</p> : <SkillDetail api={api} skillId={sel} />}
       </div>
     </div>
@@ -297,7 +297,7 @@ function BadgesManager({ api }: { api: AxiosInstance }) {
   };
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      <form onSubmit={create} className="rounded-2xl border border-honey-100 bg-white p-3">
+      <form onSubmit={create} className="rounded-2xl border border-slate-200 bg-white p-3">
         <p className="mb-2 font-bold">+ Tạo huy hiệu</p>
         <div className="grid grid-cols-2 gap-2">
           <input className={inputCls} placeholder="Mã" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} required />
@@ -310,10 +310,10 @@ function BadgesManager({ api }: { api: AxiosInstance }) {
         <p className="mt-1 text-xs text-slate-400">Tiêu chí mặc định: hoàn thành 1 kỹ năng (sửa criteria trong DB nếu cần).</p>
         <button className={`${btn} mt-2 w-full bg-honey-500 text-white`}>Tạo</button>
       </form>
-      <div className="rounded-2xl border border-honey-100 bg-white p-3">
+      <div className="rounded-2xl border border-slate-200 bg-white p-3">
         <p className="mb-2 font-bold">Huy hiệu ({items.length})</p>
         {items.map((b) => (
-          <div key={b.id} className="flex items-center justify-between rounded-xl px-2 py-1 hover:bg-honey-50">
+          <div key={b.id} className="flex items-center justify-between rounded-xl px-2 py-1 hover:bg-slate-50">
             <span>{b.icon} {b.name} <span className="text-xs text-slate-400">· {b.rarity}</span></span>
             <button onClick={async () => { if (confirm('Xóa?')) { await api.delete(`/admin/badges/${b.id}`); load(); } }} className="text-red-500">✕</button>
           </div>
@@ -336,7 +336,7 @@ function DictionaryManager({ api }: { api: AxiosInstance }) {
   };
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      <form onSubmit={create} className="rounded-2xl border border-honey-100 bg-white p-3">
+      <form onSubmit={create} className="rounded-2xl border border-slate-200 bg-white p-3">
         <p className="mb-2 font-bold">+ Thêm mục từ điển</p>
         <div className="flex flex-col gap-2">
           <select className={inputCls} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
@@ -349,10 +349,10 @@ function DictionaryManager({ api }: { api: AxiosInstance }) {
         <p className="mt-1 text-xs text-slate-400">Sau khi thêm, chạy <code>npm run embed</code> để cập nhật RAG.</p>
         <button className={`${btn} mt-2 w-full bg-honey-500 text-white`}>Thêm</button>
       </form>
-      <div className="max-h-[60vh] overflow-y-auto rounded-2xl border border-honey-100 bg-white p-3">
+      <div className="max-h-[60vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3">
         <p className="mb-2 font-bold">Từ điển ({items.length})</p>
         {items.map((d) => (
-          <div key={d.id} className="flex items-center justify-between rounded-xl px-2 py-1 hover:bg-honey-50">
+          <div key={d.id} className="flex items-center justify-between rounded-xl px-2 py-1 hover:bg-slate-50">
             <span><b>{d.term}</b> <span className="text-xs text-slate-400">· {d.category}</span></span>
             <button onClick={async () => { if (confirm('Xóa?')) { await api.delete(`/admin/dictionary/${d.id}`); load(); } }} className="text-red-500">✕</button>
           </div>
@@ -384,7 +384,7 @@ function MediaManager({ api }: { api: AxiosInstance }) {
   };
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      <form onSubmit={create} className="rounded-2xl border border-honey-100 bg-white p-3">
+      <form onSubmit={create} className="rounded-2xl border border-slate-200 bg-white p-3">
         <p className="mb-2 font-bold">+ Thêm media</p>
         <div className="grid grid-cols-2 gap-2">
           <input className={inputCls} placeholder="Mã (vd: ic_phone)" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} required />
@@ -402,11 +402,11 @@ function MediaManager({ api }: { api: AxiosInstance }) {
         <p className="mt-1 text-xs text-slate-400">Nguồn mở: OpenMoji, unDraw, Pexels (ghi nguồn). Video nên host ngoài (YouTube/CDN), không nhúng nặng.</p>
         <button className={`${btn} mt-2 w-full bg-honey-500 text-white`}>Thêm</button>
       </form>
-      <div className="max-h-[60vh] overflow-y-auto rounded-2xl border border-honey-100 bg-white p-3">
+      <div className="max-h-[60vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3">
         <p className="mb-2 font-bold">Media ({items.length})</p>
         <div className="grid grid-cols-3 gap-2">
           {items.map((m) => (
-            <div key={m.id} className="flex flex-col items-center gap-1 rounded-xl border border-honey-100 p-2 text-center">
+            <div key={m.id} className="flex flex-col items-center gap-1 rounded-xl border border-slate-200 p-2 text-center">
               <img src={m.thumbUrl ?? m.url} alt={m.title} className="h-14 w-14 rounded-lg object-contain" />
               <span className="line-clamp-2 text-xs font-medium">{m.title}</span>
               <button onClick={async () => { if (confirm('Xóa?')) { await api.delete(`/admin/media/${m.id}`); load(); } }} className="text-xs text-red-500">✕ Xóa</button>
@@ -422,7 +422,7 @@ function UsersList({ api }: { api: AxiosInstance }) {
   const [users, setUsers] = useState<any[]>([]);
   useEffect(() => { api.get('/admin/users').then((r) => setUsers(r.data.data)); }, [api]);
   return (
-    <div className="overflow-x-auto rounded-2xl border border-honey-100 bg-white p-3">
+    <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-3">
       <p className="mb-2 font-bold">Người dùng ({users.length})</p>
       <table className="w-full text-left text-sm">
         <thead className="text-slate-400">

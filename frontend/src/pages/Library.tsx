@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Search, Volume2 } from 'lucide-react';
+import { Search, Volume2, Library as LibIcon } from 'lucide-react';
 import api from '@/lib/api';
 import { useSpeech } from '@/hooks/useSpeech';
 import { Spinner } from '@/components/ui/spinner';
@@ -46,8 +46,8 @@ export default function Library() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="text-2xl font-extrabold">📚 Thư viện</h1>
-        <p className="text-slate-500">Hình ảnh, biểu tượng minh hoạ kỹ năng số. Bấm 🔊 để nghe tên.</p>
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold"><LibIcon className="h-7 w-7 text-honey-600" /> Thư viện</h1>
+        <p className="text-slate-500">Hình ảnh, biểu tượng minh hoạ kỹ năng số. Bấm nút Nghe để đọc tên.</p>
       </div>
 
       {/* Tìm kiếm */}
@@ -90,7 +90,7 @@ export default function Library() {
                 aria-label={`Nghe: ${m.title}`}
                 className={cn(
                   'flex items-center gap-1 rounded-full px-3 py-1 text-sm font-semibold',
-                  speakingId === `m-${m.id}` ? 'bg-honey-500 text-white' : 'bg-honey-100 text-honey-700',
+                  speakingId === `m-${m.id}` ? 'bg-honey-500 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200',
                 )}
               >
                 <Volume2 className="h-4 w-4" /> Nghe
@@ -110,7 +110,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       onClick={onClick}
       className={cn(
         'rounded-full px-4 py-2 text-base font-semibold',
-        active ? 'bg-honey-500 text-white' : 'bg-honey-100 text-honey-700 dark:bg-slate-700 dark:text-slate-200',
+        active ? 'bg-honey-500 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200',
       )}
     >
       {children}

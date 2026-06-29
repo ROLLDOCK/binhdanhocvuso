@@ -57,7 +57,7 @@ export default function Leaderboard() {
               key={e.id}
               className={cn(
                 'flex items-center gap-3 rounded-2xl border bg-white px-4 py-3 dark:bg-slate-800',
-                e.isMe ? 'border-honey-500 ring-2 ring-honey-300' : 'border-honey-100 dark:border-slate-700',
+                e.isMe ? 'border-honey-500 ring-2 ring-honey-300' : 'border-slate-200 dark:border-slate-700',
               )}
             >
               <span className="w-8 text-center text-xl font-bold">{medal(e.rank)}</span>

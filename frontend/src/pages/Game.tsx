@@ -225,7 +225,7 @@ function SingleChoice({
             onClick={() => !result && onPick(i)}
             onKeyDown={(e) => !result && e.key === 'Enter' && onPick(i)}
             className={cn(
-              'flex items-center justify-between gap-2 rounded-2xl border-2 bg-white px-5 py-5 text-left text-xl font-semibold shadow-sm transition dark:bg-slate-800 border-honey-200 dark:border-slate-600',
+              'flex items-center justify-between gap-2 rounded-2xl border-2 bg-white px-5 py-5 text-left text-xl font-semibold shadow-sm transition dark:bg-slate-800 border-slate-200 dark:border-slate-600',
               !result && 'cursor-pointer',
               isCorrect && 'border-green-500 bg-green-50 dark:bg-green-900/30',
               isWrongPick && 'border-red-500 bg-red-50 dark:bg-red-900/30',
@@ -272,7 +272,7 @@ function MultiChoice({
             onClick={() => onToggle(i)}
             className={cn(
               'flex items-center justify-between gap-3 rounded-2xl border-2 bg-white px-5 py-5 text-left text-xl font-semibold shadow-sm transition dark:bg-slate-800',
-              picked ? 'border-honey-500 ring-2 ring-honey-200' : 'border-honey-200 dark:border-slate-600',
+              picked ? 'border-honey-500 ring-2 ring-honey-200' : 'border-slate-200 dark:border-slate-600',
               isCorrect && 'border-green-500 bg-green-50 dark:bg-green-900/30',
               isWrongPick && 'border-red-500 bg-red-50 dark:bg-red-900/30',
             )}
@@ -308,7 +308,7 @@ function Ordering({
   const correctSeq = (result && Array.isArray(result.correctAnswer) ? (result.correctAnswer as number[]) : null);
   return (
     <div className="flex flex-col gap-3">
-      <div className="rounded-2xl border-2 border-dashed border-honey-300 p-3">
+      <div className="rounded-2xl border-2 border-dashed border-slate-300 p-3">
         <p className="mb-2 text-base font-semibold text-slate-500">Thứ tự bạn chọn:</p>
         {seq.length === 0 ? (
           <p className="text-slate-400">Bấm các bước bên dưới theo đúng thứ tự</p>
@@ -324,7 +324,7 @@ function Ordering({
         <>
           <div className="flex flex-wrap gap-2">
             {shuffled.filter((s) => !seq.includes(s.orig)).map((s) => (
-              <button key={s.orig} onClick={() => onTap(s.orig)} className="rounded-xl border-2 border-honey-300 bg-white px-4 py-3 text-lg font-medium dark:bg-slate-800">
+              <button key={s.orig} onClick={() => onTap(s.orig)} className="rounded-xl border-2 border-slate-300 bg-white px-4 py-3 text-lg font-medium dark:bg-slate-800">
                 {s.text}
               </button>
             ))}
@@ -375,7 +375,7 @@ function Matching({
             key={li}
             className={cn(
               'flex items-center gap-2 rounded-2xl border-2 bg-white p-3 dark:bg-slate-800',
-              activeLeft === li ? 'border-brand-500 ring-2 ring-brand-200' : 'border-honey-200 dark:border-slate-600',
+              activeLeft === li ? 'border-brand-500 ring-2 ring-brand-200' : 'border-slate-200 dark:border-slate-600',
               ok && 'border-green-500 bg-green-50 dark:bg-green-900/30',
               wrong && 'border-red-500 bg-red-50 dark:bg-red-900/30',
             )}
@@ -413,7 +413,7 @@ function Matching({
                   setActiveLeft(null);
                 }}
                 className={cn(
-                  'rounded-xl border-2 border-honey-300 bg-white px-4 py-3 text-lg font-medium dark:bg-slate-800',
+                  'rounded-xl border-2 border-slate-300 bg-white px-4 py-3 text-lg font-medium dark:bg-slate-800',
                   used.has(r.orig) && 'opacity-40',
                   activeLeft === null && 'opacity-60',
                 )}
