@@ -1,7 +1,7 @@
 import type { Response } from 'express';
 import prisma from '../lib/prisma.js';
 import type { AuthedRequest } from '../middleware/auth.js';
-import { awardXp, progressPercent } from '../services/gamification.js';
+import { awardXp, progressPercent, touchStreak } from '../services/gamification.js';
 import { verifyPractice } from '../services/vision.js';
 
 export async function listWorlds(_req: AuthedRequest, res: Response) {
@@ -105,6 +105,12 @@ export async function getSkill(req: AuthedRequest, res: Response) {
   });
 }
 
+/** Kỹ năng này có đang là "Thử thách hôm nay" không (để thưởng XP x1.5). */
+async function isDailyChallenge(skillId: number): Promise<boolean> {
+  const s = await prisma.setting.findUnique({ where: { key: 'daily_challenge' } });
+  return (s?.value as { skillId?: number } | null)?.skillId === skillId;
+}
+
 function toProgress(us: any) {
   if (!us) return { recognizeCompleted: false, understandCompleted: false, practiceCompleted: false, progressPercent: 0 };
   return {
@@ -147,7 +153,17 @@ export async function practiceSkill(req: AuthedRequest, res: Response) {
   }
 
   const skill = await prisma.skill.findUniqueOrThrow({ where: { id: skillId } });
-  const vision = await verifyPractice(file.buffer, file.mimetype, skill.name);
+  let vision;
+  try {
+    vision = await verifyPractice(file.buffer, file.mimetype, skill.name);
+  } catch (err) {
+    console.error('[practice] verifyPractice failed:', err);
+    res.status(400).json({
+      success: false,
+      message: 'Chưa xác minh được ảnh, bạn chụp lại rõ hơn rồi thử lại nhé.',
+    });
+    return;
+  }
 
   if (!vision.pass) {
     res.json({ success: true, data: { passed: false, vision } });
@@ -181,6 +197,9 @@ async function applyStep(
         ? 'understandCompleted'
         : 'practiceCompleted';
 
+  // Học bài / thực hành cũng tính là hoạt động trong ngày (giữ streak), không chỉ trả lời câu hỏi.
+  await touchStreak(userId);
+
   const current = await prisma.userSkill.upsert({
     where: { userId_skillId: { userId, skillId } },
     create: { userId, skillId, [field]: true } as any,
@@ -201,8 +220,18 @@ async function applyStep(
 
   let xp = null;
   if (awardOnComplete && pct >= 100 && !wasComplete) {
-    const skill = await prisma.skill.findUniqueOrThrow({ where: { id: skillId } });
-    xp = await awardXp(userId, skill.xpReward, 'skill', skillId);
+    // Chống cộng XP lặp khi hoàn thành đồng thời: dùng XpEvent source 'skill' refId=skillId
+    // (giống cơ chế ở question.controller). Chỉ thưởng XP lần hoàn thành đầu tiên.
+    const already = await prisma.xpEvent.findFirst({
+      where: { userId, source: 'skill', refId: skillId },
+    });
+    if (!already) {
+      const skill = await prisma.skill.findUniqueOrThrow({ where: { id: skillId } });
+      // Thưởng x1.5 nếu đây là "Thử thách hôm nay" (tạo động lực làm đúng skill trong ngày).
+      const isDaily = await isDailyChallenge(skillId);
+      const reward = isDaily ? Math.round(skill.xpReward * 1.5) : skill.xpReward;
+      xp = await awardXp(userId, reward, 'skill', skillId);
+    }
   }
 
   return { progress: toProgress(updated), xp };

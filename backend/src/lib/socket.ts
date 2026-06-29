@@ -1,17 +1,23 @@
 import type { Server as HttpServer } from 'http';
 import { Server as IOServer } from 'socket.io';
+import { corsOrigin } from './cors.js';
+import { verifyToken } from '../utils/jwt.js';
 
 let io: IOServer | null = null;
 
 export function initSocket(httpServer: HttpServer): IOServer {
   io = new IOServer(httpServer, {
-    cors: { origin: process.env.FRONTEND_URL || 'http://localhost:5173', credentials: true },
+    cors: { origin: corsOrigin, credentials: true },
   });
 
   io.on('connection', (socket) => {
-    // Người dùng tham gia phòng theo userId để nhận thông báo XP/huy hiệu
-    socket.on('join', (userId: number) => {
-      if (userId) socket.join(`user_${userId}`);
+    // Người dùng tham gia phòng theo userId để nhận thông báo XP/huy hiệu.
+    // Bắt buộc kèm token và chỉ cho join đúng phòng của chính mình
+    // (tránh nghe lén thông báo của user khác).
+    socket.on('join', (userId: number, token?: string) => {
+      if (!userId || !token) return;
+      const result = verifyToken(token);
+      if (result.valid && result.decoded.id === userId) socket.join(`user_${userId}`);
     });
     // Theo dõi leaderboard (toàn quốc hoặc theo xã)
     socket.on('watch:leaderboard', (scope: string) => {

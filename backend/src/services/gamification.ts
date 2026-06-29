@@ -21,12 +21,21 @@ export async function awardXp(
     include: { level: true },
   });
 
+  let totalXp = before.totalXp;
   if (amount > 0) {
-    await prisma.xpEvent.create({ data: { userId, amount, source, refId: refId ?? null } });
-    await prisma.user.update({ where: { id: userId }, data: { totalXp: { increment: amount } } });
+    // Ghi sự kiện + tăng totalXp trong 1 transaction, đọc lại giá trị THỰC sau khi tăng
+    // (tránh tính lệch level khi nhiều hành động cộng XP đồng thời).
+    const [, updated] = await prisma.$transaction([
+      prisma.xpEvent.create({ data: { userId, amount, source, refId: refId ?? null } }),
+      prisma.user.update({
+        where: { id: userId },
+        data: { totalXp: { increment: amount } },
+        select: { totalXp: true },
+      }),
+    ]);
+    totalXp = updated.totalXp;
   }
 
-  const totalXp = before.totalXp + Math.max(0, amount);
   const newLevel = await recomputeLevel(userId, totalXp);
   const levelUp = (before.levelId ?? null) !== (newLevel?.id ?? null);
 
@@ -86,7 +95,9 @@ export async function evaluateBadges(userId: number) {
       include: { skill: { include: { world: true } } },
     }),
     prisma.user.findUniqueOrThrow({ where: { id: userId } }),
-    prisma.pendingTask.count({ where: { userId, type: 'practice', status: 'done' } }),
+    // Đếm MỌI lần thực hành đã hoàn thành (chụp ảnh trực tiếp HOẶC cho nợ rồi làm),
+    // không chỉ dựa vào pendingTask (vốn chỉ có khi "cho nợ" trước).
+    prisma.userSkill.count({ where: { userId, practiceCompleted: true } }),
   ]);
 
   const ownedIds = new Set(owned.map((o) => o.badgeId));
@@ -133,9 +144,16 @@ export async function evaluateBadges(userId: number) {
         ok = false;
     }
     if (ok) {
-      await prisma.userBadge.create({ data: { userId, badgeId: badge.id } });
-      newlyEarned.push({ code: badge.code, name: badge.name, icon: badge.icon });
-      emitToUser(userId, 'badge:earned', { code: badge.code, name: badge.name, icon: badge.icon });
+      // upsert thay create: tránh lỗi unique P2002 nếu evaluateBadges chạy đồng thời
+      // (vd trả lời nhanh 2 câu liên tiếp). Chỉ thông báo nếu thực sự vừa tạo mới.
+      const created = await prisma.userBadge
+        .create({ data: { userId, badgeId: badge.id } })
+        .then(() => true)
+        .catch(() => false);
+      if (created) {
+        newlyEarned.push({ code: badge.code, name: badge.name, icon: badge.icon });
+        emitToUser(userId, 'badge:earned', { code: badge.code, name: badge.name, icon: badge.icon });
+      }
     }
   }
 

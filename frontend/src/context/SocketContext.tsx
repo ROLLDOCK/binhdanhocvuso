@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Socket } from 'socket.io-client';
 import { getSocket } from '@/lib/socket';
+import { getAccessToken } from '@/lib/token';
 import { useAuth } from './AuthContext';
 import { fireConfetti } from '@/components/ConfettiBurst';
 
@@ -24,7 +25,10 @@ export function SocketProvider({ children }: { children: ReactNode }) {
     if (!user) return;
     const socket = getSocket();
     socketRef.current = socket;
-    socket.emit('join', user.id);
+    // Gửi kèm token để server xác thực; re-join khi reconnect (mất mạng rồi vào lại).
+    const joinRoom = () => socket.emit('join', user.id, getAccessToken());
+    joinRoom();
+    socket.on('connect', joinRoom);
 
     const pushToast = (text: string, icon?: string) => {
       const id = Date.now() + Math.random();
@@ -48,6 +52,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
     socket.on('badge:earned', onBadge);
     socket.on('xp:update', onXp);
     return () => {
+      socket.off('connect', joinRoom);
       socket.off('badge:earned', onBadge);
       socket.off('xp:update', onXp);
     };

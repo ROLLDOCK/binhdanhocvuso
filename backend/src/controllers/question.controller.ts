@@ -45,8 +45,10 @@ function checkAnswer(type: string, answer: unknown, value: unknown): boolean {
       return JSON.stringify(answer) === JSON.stringify(value);
     case 'chon_nhieu': {
       // Chọn nhiều đáp án đúng: so sánh không phụ thuộc thứ tự.
-      const a = Array.isArray(answer) ? [...answer].map(Number).sort((x, y) => x - y) : [];
-      const v = Array.isArray(value) ? [...value].map(Number).sort((x, y) => x - y) : [];
+      // Phòng thủ: cả hai phải là mảng (tránh 2 mảng rỗng bị chấm "đúng").
+      if (!Array.isArray(answer) || !Array.isArray(value) || value.length === 0) return false;
+      const a = [...answer].map(Number).sort((x, y) => x - y);
+      const v = [...value].map(Number).sort((x, y) => x - y);
       return a.length === v.length && a.every((x, i) => x === v[i]);
     }
     case 'kham_pha':
