@@ -1,5 +1,5 @@
-import { Award } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { badgeIcon } from '@/lib/icons';
 
 const rarityRing: Record<string, string> = {
   common: 'ring-slate-200',
@@ -12,7 +12,7 @@ export function BadgeCard({
   badge,
   earned,
 }: {
-  badge: { name: string; icon?: string | null; rarity?: string; description?: string | null };
+  badge: { code?: string; name: string; icon?: string | null; rarity?: string; description?: string | null };
   earned?: boolean;
 }) {
   return (
@@ -24,7 +24,9 @@ export function BadgeCard({
       )}
       title={badge.description ?? ''}
     >
-      <div className="text-4xl">{badge.icon ?? <Award className="h-9 w-9 text-honey-600" />}</div>
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-honey-100 text-honey-600 dark:bg-slate-700 dark:text-honey-300">
+        {(() => { const I = badgeIcon(badge.code); return <I className="h-7 w-7" />; })()}
+      </span>
       <p className="text-sm font-bold leading-tight">{badge.name}</p>
     </div>
   );

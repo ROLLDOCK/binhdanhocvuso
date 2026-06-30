@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ShieldAlert, Camera, Send } from 'lucide-react';
+import { ShieldAlert, Camera, Send, CheckCircle2, AlertTriangle, type LucideIcon } from 'lucide-react';
 import api from '@/lib/api';
 import { OngSo } from '@/components/OngSo';
 import { SpeakButton } from '@/components/SpeakButton';
@@ -15,10 +15,10 @@ interface ScamResult {
   summary: string;
 }
 
-const RISK_UI: Record<string, { label: string; cls: string; emoji: string }> = {
-  an_toan: { label: 'An toàn', cls: 'bg-green-50 text-green-700 border-green-300', emoji: '✅' },
-  nghi_ngo: { label: 'Nghi ngờ', cls: 'bg-amber-50 text-amber-700 border-amber-300', emoji: '⚠️' },
-  nguy_hiem: { label: 'Nguy hiểm', cls: 'bg-red-50 text-red-700 border-red-300', emoji: '🚨' },
+const RISK_UI: Record<string, { label: string; cls: string; Icon: LucideIcon }> = {
+  an_toan: { label: 'An toàn', cls: 'bg-green-50 text-green-700 border-green-300', Icon: CheckCircle2 },
+  nghi_ngo: { label: 'Nghi ngờ', cls: 'bg-amber-50 text-amber-700 border-amber-300', Icon: AlertTriangle },
+  nguy_hiem: { label: 'Nguy hiểm', cls: 'bg-red-50 text-red-700 border-red-300', Icon: ShieldAlert },
 };
 
 export default function AntiScam() {
@@ -82,7 +82,7 @@ export default function AntiScam() {
       {result && ui && (
         <Card className={`border-2 ${ui.cls}`}>
           <div className="flex items-center justify-between gap-2">
-            <p className="text-2xl font-extrabold">{ui.emoji} {ui.label}</p>
+            <p className="flex items-center gap-2 text-2xl font-extrabold"><ui.Icon className="h-7 w-7" /> {ui.label}</p>
             <div className="flex shrink-0 items-center gap-2">
               <span className="text-lg font-bold">{result.score}/100</span>
               <SpeakButton

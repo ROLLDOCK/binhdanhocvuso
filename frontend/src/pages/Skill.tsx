@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Camera, CheckCircle2, Clock, ArrowRight, Home as HomeIcon, Gamepad2, BookOpen, RotateCcw, Lightbulb } from 'lucide-react';
+import { ArrowLeft, Camera, CheckCircle2, Clock, ArrowRight, Home as HomeIcon, Gamepad2, RotateCcw, Lightbulb } from 'lucide-react';
+import { skillIcon } from '@/lib/icons';
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { useSpeech } from '@/hooks/useSpeech';
@@ -14,7 +15,7 @@ import { Spinner } from '@/components/ui/spinner';
 interface Lesson { id: number; step: string; title: string; content: string }
 interface NextSkill { id: number; name: string; icon?: string | null }
 interface SkillDetail {
-  id: number; name: string; icon?: string | null; xpReward: number;
+  id: number; name: string; icon?: string | null; category?: string | null; xpReward: number;
   world: { name: string };
   lessons: Lesson[];
   questions: { id: number }[];
@@ -97,7 +98,7 @@ export default function Skill() {
       <div>
         <p className="text-slate-400">{skill.world.name}</p>
         <h1 className="flex items-center gap-2 text-2xl font-extrabold">
-          {skill.icon ?? <BookOpen className="h-7 w-7 text-honey-700" />} {skill.name}
+          {(() => { const I = skillIcon(skill.category); return <I className="h-7 w-7 text-honey-700" />; })()} {skill.name}
         </h1>
         <Progress value={p?.progressPercent ?? 0} className="mt-2" />
       </div>

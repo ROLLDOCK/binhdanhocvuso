@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom';
-import { CheckCircle2, ChevronRight, BookOpen, Star } from 'lucide-react';
+import { CheckCircle2, ChevronRight, Star } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
+import { skillIcon } from '@/lib/icons';
 
 export interface SkillCardData {
   id: number;
   name: string;
   icon?: string | null;
+  category?: string | null;
   difficulty: number;
   xpReward: number;
   progress?: { progressPercent: number } | null;
@@ -23,8 +25,8 @@ export function SkillCard({ skill }: { skill: SkillCardData }) {
         done ? 'border-green-300' : 'border-slate-200 dark:border-slate-700',
       )}
     >
-      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-honey-100 text-3xl dark:bg-slate-700">
-        {done ? <CheckCircle2 className="h-8 w-8 text-green-600" /> : (skill.icon ?? <BookOpen className="h-7 w-7 text-honey-700" />)}
+      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-honey-100 text-honey-700 dark:bg-slate-700 dark:text-honey-200">
+        {done ? <CheckCircle2 className="h-8 w-8 text-green-600" /> : (() => { const I = skillIcon(skill.category); return <I className="h-7 w-7" />; })()}
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-lg font-bold">{skill.name}</p>

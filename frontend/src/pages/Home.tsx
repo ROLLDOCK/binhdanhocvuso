@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MessageCircleHeart, ShieldAlert, Trophy, Award, ArrowRight, Library as LibraryIcon, BookOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { worldIcon } from '@/lib/icons';
 import api from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { OngSo } from '@/components/OngSo';
@@ -60,7 +61,7 @@ export default function Home() {
       {challenge && (
         <Card className="border-honey-200 bg-honey-500 text-white">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold uppercase opacity-90">⭐ Thử thách hôm nay</p>
+            <p className="text-sm font-semibold uppercase opacity-90">Thử thách hôm nay</p>
             <span className="rounded-full bg-white/25 px-2 py-0.5 text-sm font-bold">⏳ Còn {remain.h} giờ {remain.m} phút</span>
           </div>
           <p className="mt-1 flex items-center gap-2 text-2xl font-extrabold">
@@ -83,17 +84,22 @@ export default function Home() {
           <Link to="/journey" className="font-semibold text-honey-700">Xem tất cả</Link>
         </div>
         <div className="flex gap-3 overflow-x-auto pb-2">
-          {worlds.map((w) => (
-            <Link
-              key={w.id}
-              to={`/world/${w.code}`}
-              className="flex min-w-28 flex-col items-center gap-1 rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-sm dark:border-slate-700 dark:bg-slate-800"
-            >
-              <span className="text-4xl">{w.icon}</span>
-              <span className="text-sm font-bold leading-tight">{w.name}</span>
-              <span className="text-sm text-slate-500">{w.skillCount} kỹ năng</span>
-            </Link>
-          ))}
+          {worlds.map((w) => {
+            const WIcon = worldIcon(w.code);
+            return (
+              <Link
+                key={w.id}
+                to={`/world/${w.code}`}
+                className="flex min-w-28 flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-sm dark:border-slate-700 dark:bg-slate-800"
+              >
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-honey-100 text-honey-700 dark:bg-slate-700 dark:text-honey-200">
+                  <WIcon className="h-6 w-6" />
+                </span>
+                <span className="text-sm font-bold leading-tight">{w.name}</span>
+                <span className="text-sm text-slate-500">{w.skillCount} kỹ năng</span>
+              </Link>
+            );
+          })}
         </div>
       </div>
 

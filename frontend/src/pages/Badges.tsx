@@ -4,7 +4,7 @@ import { Award } from 'lucide-react';
 import { BadgeCard } from '@/components/BadgeCard';
 import { Spinner } from '@/components/ui/spinner';
 
-interface Badge { id: number; name: string; icon?: string | null; rarity?: string; description?: string | null }
+interface Badge { id: number; code?: string; name: string; icon?: string | null; rarity?: string; description?: string | null }
 
 export default function Badges() {
   const [earned, setEarned] = useState<Badge[]>([]);
